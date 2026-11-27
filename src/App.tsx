@@ -305,11 +305,12 @@ function AboutSection() {
     <section id="about" className="py-24 px-6 bg-cream">
       <div className="max-w-7xl mx-auto">
         <motion.div
-          initial={{ opacity: 1, y: 0 }}
+          initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-100px' }}
+          viewport={{ once: true, margin: '-100px', amount: 0.1 }}
           transition={{ duration: 0.8 }}
           className="text-center mb-16"
+          style={{ willChange: 'opacity, transform' }}
         >
           <span className="text-primary font-semibold text-sm uppercase tracking-wider">О проекте</span>
           <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3 mb-6">
@@ -325,22 +326,32 @@ function AboutSection() {
         {/* Features Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {features.map((feature, i) => (
-            <div
+            <motion.div
               key={i}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-50px', amount: 0.1 }}
+              transition={{ duration: 0.5, delay: i * 0.1 }}
               className="glass-card rounded-2xl p-6 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group"
+              style={{ willChange: 'opacity, transform' }}
             >
               <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300 mb-4">
                 {feature.icon}
               </div>
               <h3 className="font-bold text-gray-900 text-lg mb-2">{feature.title}</h3>
               <p className="text-gray-600 text-sm leading-relaxed">{feature.desc}</p>
-            </div>
+            </motion.div>
           ))}
         </div>
 
         {/* Key info */}
-        <div
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.8, delay: 0.3 }}
           className="mt-16 bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-gray-100"
+          style={{ willChange: 'opacity, transform' }}
         >
           <div className="grid md:grid-cols-2 gap-8 items-center">
             <div>
@@ -374,7 +385,7 @@ function AboutSection() {
               ))}
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
@@ -402,8 +413,13 @@ function InteractiveMap() {
   return (
     <section id="map" className="py-24 px-6 bg-white relative overflow-hidden">
       <div className="max-w-7xl mx-auto relative">
-        <div
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-100px', amount: 0.1 }}
+          transition={{ duration: 0.8 }}
           className="text-center mb-16"
+          style={{ willChange: 'opacity, transform' }}
         >
           <span className="text-primary font-semibold text-sm uppercase tracking-wider">Интерактивная карта</span>
           <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3 mb-6">
@@ -412,11 +428,15 @@ function InteractiveMap() {
           <p className="text-gray-600 max-w-2xl mx-auto text-lg">
             Нажмите на маркеры, чтобы узнать подробнее о каждом объекте маршрута
           </p>
-        </div>
+        </motion.div>
 
-        <div
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          whileInView={{ opacity: 1, scale: 1 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.8 }}
           className="relative rounded-3xl overflow-hidden shadow-xl border border-gray-200"
-          style={{ height: '600px' }}
+          style={{ height: '600px', willChange: 'opacity, transform' }}
         >
           <MapContainer
             center={[54.5, 91.65]}
@@ -484,7 +504,7 @@ function InteractiveMap() {
               </Marker>
             ))}
           </MapContainer>
-        </div>
+        </motion.div>
 
         {/* Легенда */}
         <div className="mt-8 flex flex-wrap justify-center gap-4">
@@ -514,8 +534,13 @@ function ProgramSection() {
   return (
     <section id="program" className="py-24 px-6 bg-cream">
       <div className="max-w-7xl mx-auto">
-        <div
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-100px', amount: 0.1 }}
+          transition={{ duration: 0.8 }}
           className="text-center mb-16"
+          style={{ willChange: 'opacity, transform' }}
         >
           <span className="text-primary font-semibold text-sm uppercase tracking-wider">Программа</span>
           <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3 mb-6">
@@ -524,7 +549,7 @@ function ProgramSection() {
           <p className="text-gray-600 max-w-2xl mx-auto text-lg">
             Насыщенная программа с дегустациями, мастер-классами и незабываемыми впечатлениями
           </p>
-        </div>
+        </motion.div>
 
         {/* Day tabs */}
         <div className="flex justify-center gap-4 mb-12">
@@ -600,8 +625,13 @@ function ImpressionsSection() {
   return (
     <section className="py-24 px-6 bg-cream-dark">
       <div className="max-w-7xl mx-auto">
-        <div
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.8 }}
           className="text-center mb-16"
+          style={{ willChange: 'opacity, transform' }}
         >
           <span className="text-primary font-semibold text-sm uppercase tracking-wider">Впечатления</span>
           <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3 mb-6">
@@ -610,20 +640,25 @@ function ImpressionsSection() {
           <p className="text-gray-600 max-w-2xl mx-auto text-lg">
             Каждый момент тура — это новые открытия, вкусы и впечатления
           </p>
-        </div>
+        </motion.div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
           {impressions.map((item, i) => (
-            <div
+            <motion.div
               key={i}
+              initial={{ opacity: 0, scale: 0.9 }}
+              whileInView={{ opacity: 1, scale: 1 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.4, delay: i * 0.1 }}
               className="bg-white rounded-2xl p-6 md:p-8 text-center hover:shadow-lg transition-all duration-300 hover:-translate-y-1 group cursor-default"
+              style={{ willChange: 'opacity, transform' }}
             >
               <span className="text-4xl md:text-5xl mb-4 block group-hover:scale-125 transition-transform duration-300">
                 {item.emoji}
               </span>
               <h3 className="font-bold text-gray-900 mb-2">{item.title}</h3>
               <p className="text-gray-500 text-sm">{item.desc}</p>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
@@ -635,8 +670,13 @@ function CTASection() {
   return (
     <section className="py-20 px-6 bg-cream">
       <div className="max-w-4xl mx-auto">
-        <div
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.8 }}
           className="bg-gradient-to-r from-primary to-primary-light rounded-3xl p-10 md:p-16 text-center relative overflow-hidden"
+          style={{ willChange: 'opacity, transform' }}
         >
           <div className="absolute inset-0 pointer-events-none">
             <div className="absolute top-0 right-0 w-40 h-40 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2" />
@@ -666,7 +706,7 @@ function CTASection() {
               </a>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
@@ -706,8 +746,13 @@ function ParticipantsSection() {
   return (
     <section id="participants" className="py-24 px-6 bg-white">
       <div className="max-w-7xl mx-auto">
-        <div
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-100px', amount: 0.1 }}
+          transition={{ duration: 0.8 }}
           className="text-center mb-16"
+          style={{ willChange: 'opacity, transform' }}
         >
           <span className="text-primary font-semibold text-sm uppercase tracking-wider">Участники маршрута</span>
           <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3 mb-6">
@@ -716,13 +761,18 @@ function ParticipantsSection() {
           <p className="text-gray-600 max-w-2xl mx-auto text-lg">
             Три уникальных производства, объединённых одной идеей — показать путь продукта от сырья до блюда
           </p>
-        </div>
+        </motion.div>
 
         <div className="grid md:grid-cols-3 gap-8">
           {participants.map((p, i) => (
-            <div
+            <motion.div
               key={i}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
+              transition={{ duration: 0.5, delay: i * 0.15 }}
               className={`bg-gradient-to-br ${p.color} rounded-3xl p-8 border ${p.borderColor} hover:shadow-xl transition-all duration-300 hover:-translate-y-2 group`}
+              style={{ willChange: 'opacity, transform' }}
             >
               <span className="text-5xl mb-4 block group-hover:scale-110 transition-transform duration-300">
                 {p.icon}
@@ -737,7 +787,7 @@ function ParticipantsSection() {
                   </span>
                 ))}
               </div>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
@@ -755,8 +805,13 @@ function PricingSection() {
       </div>
 
       <div className="max-w-7xl mx-auto relative">
-        <div
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.1 }}
+          transition={{ duration: 0.8 }}
           className="text-center mb-16"
+          style={{ willChange: 'opacity, transform' }}
         >
           <span className="text-accent-light font-semibold text-sm uppercase tracking-wider">Стоимость</span>
           <h2 className="text-4xl md:text-5xl font-bold text-white mt-3 mb-6">
@@ -765,12 +820,17 @@ function PricingSection() {
           <p className="text-white/70 max-w-2xl mx-auto text-lg">
             Прозрачное ценообразование без скрытых платежей. Всё включено: транспорт, питание, экскурсии, ночёвка.
           </p>
-        </div>
+        </motion.div>
 
         <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           {/* Standard */}
-          <div
+          <motion.div
+            initial={{ opacity: 0, x: -30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.6 }}
             className="bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all"
+            style={{ willChange: 'opacity, transform' }}
           >
             <h3 className="text-xl font-bold text-white mb-2">Стандарт</h3>
             <p className="text-white/60 text-sm mb-6">Групповой тур, 2 дня / 1 ночь</p>
@@ -789,11 +849,16 @@ function PricingSection() {
             <button className="w-full bg-white/20 hover:bg-white/30 text-white py-3 rounded-xl font-semibold transition-all border border-white/20">
               Выбрать
             </button>
-          </div>
+          </motion.div>
 
           {/* Premium */}
-          <div
+          <motion.div
+            initial={{ opacity: 0, x: 30 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.1 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
             className="bg-white/10 backdrop-blur-lg rounded-3xl p-8 border-2 border-accent relative hover:bg-white/15 transition-all"
+            style={{ willChange: 'opacity, transform' }}
           >
             <span className="absolute -top-3 right-6 bg-accent text-white text-xs font-bold px-3 py-1 rounded-full">
               ПОПУЛЯРНЫЙ
@@ -815,7 +880,7 @@ function PricingSection() {
             <button className="w-full bg-accent hover:bg-accent-light text-white py-3 rounded-xl font-semibold transition-all shadow-lg shadow-accent/30">
               Выбрать
             </button>
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

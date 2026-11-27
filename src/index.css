@@ -118,6 +118,28 @@ body {
   transform: translateY(0);
 }
 
+/* Предотвращение мигания при анимациях */
+.animate-on-scroll {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1), transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  will-change: opacity, transform;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.animate-on-scroll.in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* После первого появления — отключаем transition, чтобы не было мигания при повторном скролле */
+.animate-on-scroll.revealed {
+  transition: none !important;
+  opacity: 1 !important;
+  transform: none !important;
+}
+
 ::-webkit-scrollbar {
   width: 8px;
 }
