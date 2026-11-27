@@ -183,28 +183,7 @@ function HeroSection() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-white/3 rounded-full blur-3xl" />
       </div>
 
-      {/* Floating icons */}
-      <motion.div
-        animate={{ y: [-10, 10, -10] }}
-        transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute top-32 right-20 text-5xl opacity-20 hidden lg:block"
-      >
-        🧀
-      </motion.div>
-      <motion.div
-        animate={{ y: [10, -10, 10] }}
-        transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute bottom-40 left-20 text-5xl opacity-20 hidden lg:block"
-      >
-        🐟
-      </motion.div>
-      <motion.div
-        animate={{ y: [-8, 8, -8] }}
-        transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute top-48 left-40 text-4xl opacity-15 hidden lg:block"
-      >
-        🌾
-      </motion.div>
+
 
       {/* Content */}
       <div className="relative z-10 text-center px-6 max-w-5xl mx-auto">
