@@ -59,7 +59,7 @@ const programDays = [
     events: [
       { time: '07:30', text: 'Сбор группы, инструктаж, выезд из Красноярска', icon: '🚌' },
       { time: '11:00–13:30', text: 'ЗАО «Назаровское»: экскурсия, дегустация, обед с фермером', icon: '🐄' },
-      { time: '13:30–18:30', text: 'Переезд через живописные landscapes', icon: '🛤️' },
+      { time: '13:30–18:30', text: 'Переезд через живописные пейзажи', icon: '🛤️' },
       { time: '18:30–20:00', text: '«Поместье Предгорное»: экскурсия, мастер-класс, дегустация сыров', icon: '🧀' },
       { time: '21:00', text: 'Ужин, свободное время, ночёвка', icon: '🌙' },
     ]
@@ -172,7 +172,7 @@ function Navbar() {
 
 function HeroSection() {
   return (
-    <section id="hero" className="relative min-h-screen flex items-center justify-center overflow-hidden">
+    <section id="hero" className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
       {/* Background */}
       <div className="absolute inset-0 hero-gradient animate-gradient" />
       
@@ -187,24 +187,26 @@ function HeroSection() {
       <motion.div
         animate={{ y: [-10, 10, -10] }}
         transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute top-32 right-20 text-5xl opacity-20 hidden lg:block"
+        className="absolute top-32 right-20 text-5xl opacity-20 hidden lg:block select-none pointer-events-none"
       >
         🧀
       </motion.div>
       <motion.div
         animate={{ y: [10, -10, 10] }}
         transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute bottom-40 left-20 text-5xl opacity-20 hidden lg:block"
+        className="absolute bottom-40 left-20 text-5xl opacity-20 hidden lg:block select-none pointer-events-none"
       >
         🐟
       </motion.div>
       <motion.div
         animate={{ y: [-8, 8, -8] }}
         transition={{ duration: 3.5, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute top-48 left-40 text-4xl opacity-15 hidden lg:block"
+        className="absolute top-48 left-40 text-4xl opacity-15 hidden lg:block select-none pointer-events-none"
       >
         🌾
       </motion.div>
+
+
 
       {/* Content */}
       <div className="relative z-10 text-center px-6 max-w-5xl mx-auto">
