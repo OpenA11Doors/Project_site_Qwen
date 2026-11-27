@@ -108,7 +108,7 @@ function Navbar() {
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+      className={`fixed top-0 left-0 right-0 z-[9999] transition-all duration-500 ${
         scrolled ? 'bg-white/90 backdrop-blur-lg shadow-lg' : 'bg-transparent'
       }`}
     >
@@ -435,10 +435,16 @@ function InteractiveMap() {
           style={{ height: '600px' }}
         >
           <MapContainer
-            center={[54.5, 92.0]}
+            center={[54.5, 91.65]}
             zoom={7}
             style={{ height: '100%', width: '100%' }}
             scrollWheelZoom={false}
+            dragging={false}
+            touchZoom={false}
+            doubleClickZoom={false}
+            zoomControl={false}
+            boxZoom={false}
+            keyboard={false}
           >
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
