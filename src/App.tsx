@@ -1,10 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
+import L from 'leaflet';
 import {
   MapPin, Calendar, Users, ChevronDown, Wheat, Fish, Milk,
   Map, Route, Clock, Star, ArrowRight, Phone, Mail,
   Mountain, UtensilsCrossed, Camera, TreePine, Menu, X
 } from 'lucide-react';
+import 'leaflet/dist/leaflet.css';
 
 // ============ DATA ============
 const routePoints = [
@@ -15,7 +18,8 @@ const routePoints = [
     description: 'Место начала путешествия. Сбор группы, инструктаж, знакомство с гидом.',
     icon: '🏙️',
     details: ['Сбор группы в 07:30', 'Инструктаж по безопасности', 'Знакомство с программой'],
-    geo: [92.8932, 56.0153] as [number, number],
+    lat: 56.0153,
+    lng: 92.8932,
     color: '#2d5016'
   },
   {
@@ -25,7 +29,8 @@ const routePoints = [
     description: 'Индустриальное молочное хозяйство и растениеводство. Экскурсия по ферме, дегустация молочной продукции, «обед с фермером».',
     icon: '🐄',
     details: ['Молочная ферма', 'Растениеводство', 'Дегустация', 'Обед с фермером'],
-    geo: [90.4200, 55.5700] as [number, number],
+    lat: 56.0,
+    lng: 90.4,
     color: '#d4a017'
   },
   {
@@ -35,7 +40,8 @@ const routePoints = [
     description: 'Сыроварня крафтового типа в предгорной зоне. Мастер-класс по сыроварению, дегустация сыров, обед из локальных продуктов.',
     icon: '🧀',
     details: ['Экскурсия по сыроварне', 'Мастер-класс', 'Дегустация сыров', 'Локальная кухня'],
-    geo: [90.1000, 54.8000] as [number, number],
+    lat: 53.0,
+    lng: 92.0,
     color: '#c4723a'
   },
   {
@@ -45,7 +51,8 @@ const routePoints = [
     description: 'Аквакультура в уникальных природных условиях. Экскурсия, рыбалка, дегустация форели, ужин и ночёвка.',
     icon: '🐟',
     details: ['Экскурсия по хозяйству', 'Рыбалка', 'Дегустация форели', 'Ночёвка у водохранилища'],
-    geo: [91.3700, 52.8200] as [number, number],
+    lat: 53.1,
+    lng: 91.4,
     color: '#1a6b8a'
   }
 ];
@@ -382,44 +389,26 @@ function AboutSection() {
 }
 
 function InteractiveMap() {
-  const [activePoint, setActivePoint] = useState<string | null>(null);
-  const [hoveredPoint, setHoveredPoint] = useState<string | null>(null);
-
-  // Функция проекции: географические координаты → SVG координаты
-  const project = ([lon, lat]: [number, number]): [number, number] => {
-    const x = (lon - 91.65) * 55 + 250;
-    const y = (56.5 - lat) * 78 + 22;
-    return [x, y];
+  // Создаём кастомные иконки для маркеров
+  const createCustomIcon = (emoji: string, color: string) => {
+    return L.divIcon({
+      html: `<div style="background-color: ${color}; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; border: 3px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">${emoji}</div>`,
+      className: 'custom-marker',
+      iconSize: [40, 40],
+      iconAnchor: [20, 20],
+    });
   };
 
-  // Реальные координаты точек маршрута
-  const geoPoints = {
-    krasnoyarsk: [92.8932, 56.0153] as [number, number],
-    nazarovskoe: [90.4200, 55.5700] as [number, number],
-    pomestye: [90.1000, 54.8000] as [number, number],
-    forel: [91.3700, 52.8200] as [number, number]
-  };
-
-  // Упрощённая граница Красноярского края (южная часть)
-  const kraiBoundary = [
-    [90.0, 56.5], [91.0, 56.8], [92.5, 56.9], [94.0, 56.7], [95.5, 56.5],
-    [96.5, 56.2], [97.5, 55.8], [98.0, 55.3], [98.2, 54.8], [98.0, 54.3],
-    [97.5, 53.8], [96.8, 53.3], [96.0, 52.8], [95.2, 52.4], [94.5, 52.1],
-    [93.8, 51.8], [93.0, 51.6], [92.2, 51.5], [91.5, 51.6], [90.8, 51.8],
-    [90.2, 52.1], [89.7, 52.5], [89.3, 53.0], [89.1, 53.5], [89.2, 54.0],
-    [89.4, 54.5], [89.7, 55.0], [90.0, 55.5], [90.0, 56.0], [90.0, 56.5]
-  ].map(coords => project(coords as [number, number]));
-
-  const boundaryPath = `M ${kraiBoundary.map(([x, y]) => `${x},${y}`).join(' L ')} Z`;
+  // Координаты маршрута для линии
+  const routeCoordinates: [number, number][] = [
+    [56.0153, 92.8932],  // Красноярск
+    [56.0, 90.4],        // Назаровское
+    [53.0, 92.0],        // Поместье Предгорное
+    [53.1, 91.4]         // Форелевое хозяйство
+  ];
 
   return (
     <section id="map" className="py-24 px-6 bg-white relative overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-sage/5 rounded-full" />
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-accent/5 rounded-full" />
-      </div>
-
       <div className="max-w-7xl mx-auto relative">
         <motion.div
           initial={{ opacity: 0, y: 40 }}
@@ -433,7 +422,7 @@ function InteractiveMap() {
             Маршрут путешествия
           </h2>
           <p className="text-gray-600 max-w-2xl mx-auto text-lg">
-            Наведите на точки на карте, чтобы узнать подробнее о каждом объекте маршрута
+            Нажмите на маркеры, чтобы узнать подробнее о каждом объекте маршрута
           </p>
         </motion.div>
 
@@ -442,279 +431,80 @@ function InteractiveMap() {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.8 }}
-          className="relative bg-gradient-to-br from-sage/5 to-cream rounded-3xl p-4 md:p-8 shadow-sm border border-gray-100"
+          className="relative rounded-3xl overflow-hidden shadow-xl border border-gray-200"
+          style={{ height: '600px' }}
         >
-          {/* Map SVG */}
-          <div className="relative w-full max-w-4xl mx-auto">
-            <svg
-              viewBox="0 0 600 500"
-              className="w-full h-auto"
-              style={{ filter: 'drop-shadow(0 4px 20px rgba(0,0,0,0.05))' }}
-            >
-              {/* Definitions */}
-              <defs>
-                <linearGradient id="mapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#e8f0e0" />
-                  <stop offset="50%" stopColor="#dde9d2" />
-                  <stop offset="100%" stopColor="#d4e4c8" />
-                </linearGradient>
-                <linearGradient id="borderGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#7a9e7e" />
-                  <stop offset="100%" stopColor="#4a7c23" />
-                </linearGradient>
-                <radialGradient id="terrainGradient" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="#c5d8b8" stopOpacity="0.3" />
-                  <stop offset="100%" stopColor="#a8c5ab" stopOpacity="0.1" />
-                </radialGradient>
-                <filter id="glow">
-                  <feGaussianBlur stdDeviation="3" result="coloredBlur" />
-                  <feMerge>
-                    <feMergeNode in="coloredBlur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-              </defs>
+          <MapContainer
+            center={[54.5, 92.0]}
+            zoom={7}
+            style={{ height: '100%', width: '100%' }}
+            scrollWheelZoom={false}
+          >
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+            
+            {/* Линия маршрута */}
+            <Polyline
+              positions={routeCoordinates}
+              color="#d4a017"
+              weight={4}
+              opacity={0.8}
+              dashArray="10, 10"
+            />
 
-              {/* Krai territory - projected from real coordinates */}
-              <path
-                d={boundaryPath}
-                fill="url(#mapGradient)"
-                stroke="url(#borderGradient)"
-                strokeWidth="2.5"
-                opacity="0.9"
-              />
-              
-              {/* Terrain overlay */}
-              <path
-                d={boundaryPath}
-                fill="url(#terrainGradient)"
-              />
-
-              {/* Yenisei river - projected coordinates */}
-              {(() => {
-                const yeniseiPoints: [number, number][] = [
-                  [92.9, 56.0], [93.0, 55.5], [93.1, 55.0], [93.2, 54.5],
-                  [93.3, 54.0], [93.4, 53.5], [93.5, 53.0]
-                ];
-                const projected = yeniseiPoints.map(p => project(p));
-                return (
-                  <path
-                    d={`M ${projected.map(([x, y]) => `${x},${y}`).join(' L ')}`}
-                    fill="none"
-                    stroke="#7ab3cc"
-                    strokeWidth="2.5"
-                    opacity="0.4"
-                    strokeLinecap="round"
-                  />
-                );
-              })()}
-
-              {/* Mountain symbols in south (Sayan mountains) - projected */}
-              <g opacity="0.25" fill="#4a7c23">
-                {[
-                  [90.5, 52.5], [91.0, 52.3], [91.5, 52.4], [92.0, 52.2],
-                  [92.5, 52.3], [93.0, 52.1]
-                ].map(([lon, lat], i) => {
-                  const [x, y] = project([lon, lat]);
-                  return <path key={i} d={`M ${x},${y} l 8,-16 l 8,16 Z`} />;
-                })}
-              </g>
-
-              {/* Forest symbols - projected */}
-              <g opacity="0.12" fill="#2d5016">
-                {[
-                  [91.5, 55.0], [92.0, 54.8], [92.5, 55.2], [93.0, 54.5],
-                  [91.0, 54.0], [92.8, 53.8]
-                ].map(([lon, lat], i) => {
-                  const [x, y] = project([lon, lat]);
-                  return <circle key={i} cx={x} cy={y} r="4" />;
-                })}
-              </g>
-
-              {/* Label: КРАСНОЯРСКИЙ КРАЙ */}
-              {(() => {
-                const [labelX, labelY] = project([92.5, 55.5]);
-                return (
-                  <text x={labelX} y={labelY} textAnchor="middle" fontSize="14" fill="#4a7c23" opacity="0.3" fontWeight="700" letterSpacing="3">
-                    КРАСНОЯРСКИЙ КРАЙ
-                  </text>
-                );
-              })()}
-
-              {/* Route dashed line - projected from real coordinates */}
-              {(() => {
-                const routeCoords: [number, number][] = [
-                  geoPoints.krasnoyarsk,
-                  [91.5, 55.8], [91.0, 55.7], geoPoints.nazarovskoe,
-                  [90.3, 55.3], [90.2, 55.0], geoPoints.pomestye,
-                  [90.5, 54.2], [90.8, 53.5], geoPoints.forel
-                ];
-                const projected = routeCoords.map(p => project(p));
-                const pathD = `M ${projected.map(([x, y]) => `${x},${y}`).join(' L ')}`;
-                
-                return (
-                  <path
-                    d={pathD}
-                    fill="none"
-                    stroke="#d4a017"
-                    strokeWidth="3"
-                    strokeDasharray="10,8"
-                    strokeLinecap="round"
-                    className="animate-dash"
-                    opacity="0.8"
-                  />
-                );
-              })()}
-
-              {/* Route direction arrows - projected */}
-              <g fill="#d4a017" opacity="0.6">
-                {(() => {
-                  const arrowCoords: [number, number][] = [
-                    [91.2, 55.7], [90.25, 55.1], [90.6, 54.0]
-                  ];
-                  return arrowCoords.map((coords, i) => {
-                    const [x, y] = project(coords);
-                    return <circle key={i} cx={x} cy={y} r="3" />;
-                  });
-                })()}
-              </g>
-
-              {/* Map points */}
-              {routePoints.map((point) => {
-                const [cx, cy] = project(point.geo);
-                const isActive = hoveredPoint === point.id || activePoint === point.id;
-
-                return (
-                  <g key={point.id} className="map-point">
-                    {/* Fixed invisible hit area — always the same size, never moves */}
-                    <circle
-                      cx={cx}
-                      cy={cy}
-                      r={28}
-                      fill="transparent"
-                      className="hit-area"
-                      style={{ cursor: 'pointer' }}
-                      onMouseEnter={() => setHoveredPoint(point.id)}
-                      onMouseLeave={() => setHoveredPoint(null)}
-                      onClick={() => setActivePoint(activePoint === point.id ? null : point.id)}
-                    />
-                    {/* Pulse ring — visual only, grows on hover */}
-                    <circle
-                      cx={cx}
-                      cy={cy}
-                      r={isActive ? 24 : 18}
-                      fill={point.color}
-                      opacity={isActive ? 0.15 : 0.08}
-                      className="pulse-ring pointer-events-none"
-                    />
-                    {/* Main circle — visual only, grows on hover */}
-                    <circle
-                      cx={cx}
-                      cy={cy}
-                      r={isActive ? 16 : 12}
-                      fill={point.color}
-                      stroke="white"
-                      strokeWidth="3"
-                      className="visual-circle pointer-events-none"
-                      filter={isActive ? 'url(#glow)' : ''}
-                    />
-                    {/* Icon text */}
-                    <text
-                      x={cx}
-                      y={cy + 1}
-                      textAnchor="middle"
-                      dominantBaseline="middle"
-                      fontSize="12"
-                      className="pointer-events-none"
-                    >
-                      {point.icon}
-                    </text>
-                    {/* Label */}
-                    <text
-                      x={cx}
-                      y={cy + 28}
-                      textAnchor="middle"
-                      fontSize="10"
-                      fill="#374151"
-                      fontWeight="600"
-                      className="pointer-events-none"
-                    >
-                      {point.name.length > 20 ? point.name.substring(0, 18) + '…' : point.name}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
-
-            {/* Tooltip Cards */}
-            <AnimatePresence>
-              {(hoveredPoint || activePoint) && (() => {
-                const pointId = activePoint || hoveredPoint;
-                const point = routePoints.find(p => p.id === pointId);
-                if (!point) return null;
-                
-                const [px, py] = project(point.geo);
-                // Convert SVG coordinates to percentage for positioning
-                const leftPct = (px / 600) * 100;
-                const topPct = (py / 500) * 100;
-
-                return (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8, y: 10 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.8, y: 10 }}
-                    transition={{ duration: 0.2 }}
-                    className="tooltip-card absolute z-20 rounded-2xl p-5 w-72 pointer-events-none"
-                    style={{
-                      left: leftPct > 50 ? `calc(${leftPct}% - 300px)` : `calc(${leftPct}% + 30px)`,
-                      top: `calc(${topPct}% - 60px)`,
-                    }}
-                  >
-                    <div className="flex items-start gap-3 mb-3">
-                      <span className="text-3xl">{point.icon}</span>
+            {/* Маркеры точек */}
+            {routePoints.map((point) => (
+              <Marker
+                key={point.id}
+                position={[point.lat, point.lng]}
+                icon={createCustomIcon(point.icon, point.color)}
+              >
+                <Popup>
+                  <div className="p-2">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-2xl">{point.icon}</span>
                       <div>
-                        <h4 className="font-bold text-gray-900 text-sm">{point.name}</h4>
+                        <h3 className="font-bold text-gray-900 text-sm">{point.name}</h3>
                         <p className="text-xs text-primary font-medium">{point.subtitle}</p>
                       </div>
                     </div>
-                    <p className="text-gray-600 text-xs leading-relaxed mb-3">{point.description}</p>
-                    <div className="flex flex-wrap gap-1.5">
+                    <p className="text-gray-600 text-xs leading-relaxed mb-2">{point.description}</p>
+                    <div className="flex flex-wrap gap-1">
                       {point.details.map((detail, i) => (
                         <span
                           key={i}
-                          className="bg-primary/8 text-primary text-xs px-2 py-1 rounded-md"
+                          className="bg-primary/10 text-primary text-xs px-2 py-1 rounded"
                         >
                           {detail}
                         </span>
                       ))}
                     </div>
-                  </motion.div>
-                );
-              })()}
-            </AnimatePresence>
-          </div>
-
-          {/* Legend */}
-          <div className="mt-8 flex flex-wrap justify-center gap-4">
-            {routePoints.map((point, i) => (
-              <div
-                key={point.id}
-                className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
-                onMouseEnter={() => setHoveredPoint(point.id)}
-                onMouseLeave={() => setHoveredPoint(null)}
-                onClick={() => setActivePoint(activePoint === point.id ? null : point.id)}
-              >
-                <div
-                  className="w-3 h-3 rounded-full"
-                  style={{ backgroundColor: point.color }}
-                />
-                <span className="text-sm text-gray-600 font-medium">
-                  {i + 1}. {point.name}
-                </span>
-              </div>
+                  </div>
+                </Popup>
+              </Marker>
             ))}
-          </div>
+          </MapContainer>
         </motion.div>
+
+        {/* Легенда */}
+        <div className="mt-8 flex flex-wrap justify-center gap-4">
+          {routePoints.map((point, i) => (
+            <div
+              key={point.id}
+              className="flex items-center gap-2"
+            >
+              <div
+                className="w-3 h-3 rounded-full"
+                style={{ backgroundColor: point.color }}
+              />
+              <span className="text-sm text-gray-600 font-medium">
+                {i + 1}. {point.name}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
