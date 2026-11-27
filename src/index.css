@@ -70,17 +70,8 @@ body {
   animation: gradient-shift 8s ease infinite;
 }
 
-.map-point {
-  cursor: pointer;
-}
-
 .map-point .hit-area {
-  opacity: 0;
-  transition: opacity 0.2s ease;
-}
-
-.map-point:hover .hit-area {
-  opacity: 1;
+  cursor: pointer;
 }
 
 .map-point .visual-circle {

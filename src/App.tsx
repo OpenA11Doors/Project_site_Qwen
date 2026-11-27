@@ -531,59 +531,71 @@ function InteractiveMap() {
               </g>
 
               {/* Map points */}
-              {routePoints.map((point) => (
-                <g
-                  key={point.id}
-                  className="map-point cursor-pointer"
-                  onMouseEnter={() => setHoveredPoint(point.id)}
-                  onMouseLeave={() => setHoveredPoint(null)}
-                  onClick={() => setActivePoint(activePoint === point.id ? null : point.id)}
-                >
-                  {/* Pulse ring */}
-                  <circle
-                    cx={point.x * 6}
-                    cy={point.y * 5.5}
-                    r={hoveredPoint === point.id || activePoint === point.id ? 24 : 18}
-                    fill={point.color}
-                    opacity="0.1"
-                    className="transition-all duration-300"
-                  />
-                  {/* Main circle */}
-                  <circle
-                    cx={point.x * 6}
-                    cy={point.y * 5.5}
-                    r={hoveredPoint === point.id || activePoint === point.id ? 16 : 12}
-                    fill={point.color}
-                    stroke="white"
-                    strokeWidth="3"
-                    className="transition-all duration-300"
-                    filter={hoveredPoint === point.id ? 'url(#glow)' : ''}
-                  />
-                  {/* Icon text */}
-                  <text
-                    x={point.x * 6}
-                    y={point.y * 5.5 + 1}
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                    fontSize="12"
-                    className="pointer-events-none"
-                  >
-                    {point.icon}
-                  </text>
-                  {/* Label */}
-                  <text
-                    x={point.x * 6}
-                    y={point.y * 5.5 + 28}
-                    textAnchor="middle"
-                    fontSize="10"
-                    fill="#374151"
-                    fontWeight="600"
-                    className="pointer-events-none"
-                  >
-                    {point.name.length > 20 ? point.name.substring(0, 18) + '…' : point.name}
-                  </text>
-                </g>
-              ))}
+              {routePoints.map((point) => {
+                const cx = point.x * 6;
+                const cy = point.y * 5.5;
+                const isActive = hoveredPoint === point.id || activePoint === point.id;
+
+                return (
+                  <g key={point.id} className="map-point">
+                    {/* Fixed invisible hit area — always the same size, never moves */}
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r={28}
+                      fill="transparent"
+                      className="hit-area"
+                      style={{ cursor: 'pointer' }}
+                      onMouseEnter={() => setHoveredPoint(point.id)}
+                      onMouseLeave={() => setHoveredPoint(null)}
+                      onClick={() => setActivePoint(activePoint === point.id ? null : point.id)}
+                    />
+                    {/* Pulse ring — visual only, grows on hover */}
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r={isActive ? 24 : 18}
+                      fill={point.color}
+                      opacity={isActive ? 0.15 : 0.08}
+                      className="pulse-ring pointer-events-none"
+                    />
+                    {/* Main circle — visual only, grows on hover */}
+                    <circle
+                      cx={cx}
+                      cy={cy}
+                      r={isActive ? 16 : 12}
+                      fill={point.color}
+                      stroke="white"
+                      strokeWidth="3"
+                      className="visual-circle pointer-events-none"
+                      filter={isActive ? 'url(#glow)' : ''}
+                    />
+                    {/* Icon text */}
+                    <text
+                      x={cx}
+                      y={cy + 1}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      fontSize="12"
+                      className="pointer-events-none"
+                    >
+                      {point.icon}
+                    </text>
+                    {/* Label */}
+                    <text
+                      x={cx}
+                      y={cy + 28}
+                      textAnchor="middle"
+                      fontSize="10"
+                      fill="#374151"
+                      fontWeight="600"
+                      className="pointer-events-none"
+                    >
+                      {point.name.length > 20 ? point.name.substring(0, 18) + '…' : point.name}
+                    </text>
+                  </g>
+                );
+              })}
             </svg>
 
             {/* Tooltip Cards */}
