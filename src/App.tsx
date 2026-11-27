@@ -15,7 +15,7 @@ const routePoints = [
     description: 'Место начала путешествия. Сбор группы, инструктаж, знакомство с гидом.',
     icon: '🏙️',
     details: ['Сбор группы в 07:30', 'Инструктаж по безопасности', 'Знакомство с программой'],
-    x: 62, y: 42,
+    geo: [92.8932, 56.0153] as [number, number],
     color: '#2d5016'
   },
   {
@@ -25,7 +25,7 @@ const routePoints = [
     description: 'Индустриальное молочное хозяйство и растениеводство. Экскурсия по ферме, дегустация молочной продукции, «обед с фермером».',
     icon: '🐄',
     details: ['Молочная ферма', 'Растениеводство', 'Дегустация', 'Обед с фермером'],
-    x: 32, y: 48,
+    geo: [90.4200, 55.5700] as [number, number],
     color: '#d4a017'
   },
   {
@@ -35,7 +35,7 @@ const routePoints = [
     description: 'Сыроварня крафтового типа в предгорной зоне. Мастер-класс по сыроварению, дегустация сыров, обед из локальных продуктов.',
     icon: '🧀',
     details: ['Экскурсия по сыроварне', 'Мастер-класс', 'Дегустация сыров', 'Локальная кухня'],
-    x: 40, y: 68,
+    geo: [90.1000, 54.8000] as [number, number],
     color: '#c4723a'
   },
   {
@@ -45,12 +45,10 @@ const routePoints = [
     description: 'Аквакультура в уникальных природных условиях. Экскурсия, рыбалка, дегустация форели, ужин и ночёвка.',
     icon: '🐟',
     details: ['Экскурсия по хозяйству', 'Рыбалка', 'Дегустация форели', 'Ночёвка у водохранилища'],
-    x: 35, y: 82,
+    geo: [91.3700, 52.8200] as [number, number],
     color: '#1a6b8a'
   }
 ];
-
-const routePath = "M 370,231 C 320,238 260,248 192,264 C 175,290 195,340 240,374 C 250,400 230,430 210,451";
 
 const programDays = [
   {
@@ -387,6 +385,33 @@ function InteractiveMap() {
   const [activePoint, setActivePoint] = useState<string | null>(null);
   const [hoveredPoint, setHoveredPoint] = useState<string | null>(null);
 
+  // Функция проекции: географические координаты → SVG координаты
+  const project = ([lon, lat]: [number, number]): [number, number] => {
+    const x = (lon - 91.65) * 55 + 250;
+    const y = (56.5 - lat) * 78 + 22;
+    return [x, y];
+  };
+
+  // Реальные координаты точек маршрута
+  const geoPoints = {
+    krasnoyarsk: [92.8932, 56.0153] as [number, number],
+    nazarovskoe: [90.4200, 55.5700] as [number, number],
+    pomestye: [90.1000, 54.8000] as [number, number],
+    forel: [91.3700, 52.8200] as [number, number]
+  };
+
+  // Упрощённая граница Красноярского края (южная часть)
+  const kraiBoundary = [
+    [90.0, 56.5], [91.0, 56.8], [92.5, 56.9], [94.0, 56.7], [95.5, 56.5],
+    [96.5, 56.2], [97.5, 55.8], [98.0, 55.3], [98.2, 54.8], [98.0, 54.3],
+    [97.5, 53.8], [96.8, 53.3], [96.0, 52.8], [95.2, 52.4], [94.5, 52.1],
+    [93.8, 51.8], [93.0, 51.6], [92.2, 51.5], [91.5, 51.6], [90.8, 51.8],
+    [90.2, 52.1], [89.7, 52.5], [89.3, 53.0], [89.1, 53.5], [89.2, 54.0],
+    [89.4, 54.5], [89.7, 55.0], [90.0, 55.5], [90.0, 56.0], [90.0, 56.5]
+  ].map(coords => project(coords as [number, number]));
+
+  const boundaryPath = `M ${kraiBoundary.map(([x, y]) => `${x},${y}`).join(' L ')} Z`;
+
   return (
     <section id="map" className="py-24 px-6 bg-white relative overflow-hidden">
       {/* Background decoration */}
@@ -422,11 +447,11 @@ function InteractiveMap() {
           {/* Map SVG */}
           <div className="relative w-full max-w-4xl mx-auto">
             <svg
-              viewBox="0 0 600 550"
+              viewBox="0 0 600 500"
               className="w-full h-auto"
               style={{ filter: 'drop-shadow(0 4px 20px rgba(0,0,0,0.05))' }}
             >
-              {/* Krasnoyarsk Krai outline */}
+              {/* Definitions */}
               <defs>
                 <linearGradient id="mapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                   <stop offset="0%" stopColor="#e8f0e0" />
@@ -437,6 +462,10 @@ function InteractiveMap() {
                   <stop offset="0%" stopColor="#7a9e7e" />
                   <stop offset="100%" stopColor="#4a7c23" />
                 </linearGradient>
+                <radialGradient id="terrainGradient" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#c5d8b8" stopOpacity="0.3" />
+                  <stop offset="100%" stopColor="#a8c5ab" stopOpacity="0.1" />
+                </radialGradient>
                 <filter id="glow">
                   <feGaussianBlur stdDeviation="3" result="coloredBlur" />
                   <feMerge>
@@ -444,98 +473,115 @@ function InteractiveMap() {
                     <feMergeNode in="SourceGraphic" />
                   </feMerge>
                 </filter>
-                <pattern id="terrainPattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
-                  <circle cx="10" cy="10" r="0.5" fill="#7a9e7e" opacity="0.15" />
-                </pattern>
               </defs>
 
-              {/* Krai territory - more detailed shape resembling Krasnoyarsk Krai */}
+              {/* Krai territory - projected from real coordinates */}
               <path
-                d="M 100,50 C 130,38 180,32 230,30 C 280,28 330,32 380,40 C 430,48 470,60 500,80 C 520,95 540,115 550,140 C 558,165 555,195 545,220 C 535,250 520,275 500,300 C 485,320 465,345 445,365 C 425,385 400,405 375,420 C 350,435 320,450 290,460 C 260,470 230,478 200,480 C 170,482 145,475 125,460 C 105,445 90,425 80,400 C 70,375 62,345 58,315 C 54,285 55,255 60,225 C 65,195 72,165 78,140 C 84,115 90,90 95,70 C 97,60 100,50 100,50 Z"
+                d={boundaryPath}
                 fill="url(#mapGradient)"
                 stroke="url(#borderGradient)"
                 strokeWidth="2.5"
                 opacity="0.9"
               />
-              {/* Terrain texture overlay */}
+              
+              {/* Terrain overlay */}
               <path
-                d="M 100,50 C 130,38 180,32 230,30 C 280,28 330,32 380,40 C 430,48 470,60 500,80 C 520,95 540,115 550,140 C 558,165 555,195 545,220 C 535,250 520,275 500,300 C 485,320 465,345 445,365 C 425,385 400,405 375,420 C 350,435 320,450 290,460 C 260,470 230,478 200,480 C 170,482 145,475 125,460 C 105,445 90,425 80,400 C 70,375 62,345 58,315 C 54,285 55,255 60,225 C 65,195 72,165 78,140 C 84,115 90,90 95,70 C 97,60 100,50 100,50 Z"
-                fill="url(#terrainPattern)"
+                d={boundaryPath}
+                fill="url(#terrainGradient)"
               />
 
-              {/* Yenisei river */}
-              <path
-                d="M 320,55 C 330,90 340,130 350,170 C 355,200 358,230 360,260 C 362,290 360,320 355,350 C 350,380 340,410 330,440"
-                fill="none"
-                stroke="#7ab3cc"
-                strokeWidth="2.5"
-                opacity="0.4"
-                strokeLinecap="round"
-              />
-              {/* Tributary */}
-              <path
-                d="M 200,180 C 230,200 260,220 290,240 C 310,252 330,260 350,265"
-                fill="none"
-                stroke="#7ab3cc"
-                strokeWidth="1.5"
-                opacity="0.3"
-                strokeLinecap="round"
-              />
+              {/* Yenisei river - projected coordinates */}
+              {(() => {
+                const yeniseiPoints: [number, number][] = [
+                  [92.9, 56.0], [93.0, 55.5], [93.1, 55.0], [93.2, 54.5],
+                  [93.3, 54.0], [93.4, 53.5], [93.5, 53.0]
+                ];
+                const projected = yeniseiPoints.map(p => project(p));
+                return (
+                  <path
+                    d={`M ${projected.map(([x, y]) => `${x},${y}`).join(' L ')}`}
+                    fill="none"
+                    stroke="#7ab3cc"
+                    strokeWidth="2.5"
+                    opacity="0.4"
+                    strokeLinecap="round"
+                  />
+                );
+              })()}
 
-              {/* Mountain symbols in south (Sayan mountains) */}
+              {/* Mountain symbols in south (Sayan mountains) - projected */}
               <g opacity="0.25" fill="#4a7c23">
-                <path d="M 140,440 l 12,-24 l 12,24 Z" />
-                <path d="M 165,445 l 10,-20 l 10,20 Z" />
-                <path d="M 190,450 l 14,-28 l 14,28 Z" />
-                <path d="M 220,448 l 11,-22 l 11,22 Z" />
-                <path d="M 248,452 l 9,-18 l 9,18 Z" />
-                <path d="M 270,455 l 12,-24 l 12,24 Z" />
-                <path d="M 300,450 l 10,-20 l 10,20 Z" />
-                <path d="M 325,445 l 8,-16 l 8,16 Z" />
+                {[
+                  [90.5, 52.5], [91.0, 52.3], [91.5, 52.4], [92.0, 52.2],
+                  [92.5, 52.3], [93.0, 52.1]
+                ].map(([lon, lat], i) => {
+                  const [x, y] = project([lon, lat]);
+                  return <path key={i} d={`M ${x},${y} l 8,-16 l 8,16 Z`} />;
+                })}
               </g>
 
-              {/* Forest symbols */}
+              {/* Forest symbols - projected */}
               <g opacity="0.12" fill="#2d5016">
-                <circle cx="150" cy="200" r="4" />
-                <circle cx="170" cy="220" r="3" />
-                <circle cx="200" cy="190" r="5" />
-                <circle cx="250" cy="150" r="4" />
-                <circle cx="400" cy="180" r="3" />
-                <circle cx="420" cy="200" r="4" />
-                <circle cx="450" cy="160" r="3" />
-                <circle cx="130" cy="300" r="4" />
-                <circle cx="160" cy="320" r="3" />
-                <circle cx="430" cy="280" r="3" />
+                {[
+                  [91.5, 55.0], [92.0, 54.8], [92.5, 55.2], [93.0, 54.5],
+                  [91.0, 54.0], [92.8, 53.8]
+                ].map(([lon, lat], i) => {
+                  const [x, y] = project([lon, lat]);
+                  return <circle key={i} cx={x} cy={y} r="4" />;
+                })}
               </g>
 
               {/* Label: КРАСНОЯРСКИЙ КРАЙ */}
-              <text x="300" y="140" textAnchor="middle" fontSize="14" fill="#4a7c23" opacity="0.3" fontWeight="700" letterSpacing="3">
-                КРАСНОЯРСКИЙ КРАЙ
-              </text>
+              {(() => {
+                const [labelX, labelY] = project([92.5, 55.5]);
+                return (
+                  <text x={labelX} y={labelY} textAnchor="middle" fontSize="14" fill="#4a7c23" opacity="0.3" fontWeight="700" letterSpacing="3">
+                    КРАСНОЯРСКИЙ КРАЙ
+                  </text>
+                );
+              })()}
 
-              {/* Route dashed line */}
-              <path
-                d={routePath}
-                fill="none"
-                stroke="#d4a017"
-                strokeWidth="3"
-                strokeDasharray="10,8"
-                strokeLinecap="round"
-                className="animate-dash"
-                opacity="0.8"
-              />
+              {/* Route dashed line - projected from real coordinates */}
+              {(() => {
+                const routeCoords: [number, number][] = [
+                  geoPoints.krasnoyarsk,
+                  [91.5, 55.8], [91.0, 55.7], geoPoints.nazarovskoe,
+                  [90.3, 55.3], [90.2, 55.0], geoPoints.pomestye,
+                  [90.5, 54.2], [90.8, 53.5], geoPoints.forel
+                ];
+                const projected = routeCoords.map(p => project(p));
+                const pathD = `M ${projected.map(([x, y]) => `${x},${y}`).join(' L ')}`;
+                
+                return (
+                  <path
+                    d={pathD}
+                    fill="none"
+                    stroke="#d4a017"
+                    strokeWidth="3"
+                    strokeDasharray="10,8"
+                    strokeLinecap="round"
+                    className="animate-dash"
+                    opacity="0.8"
+                  />
+                );
+              })()}
 
-              {/* Route direction arrows */}
+              {/* Route direction arrows - projected */}
               <g fill="#d4a017" opacity="0.6">
-                <circle cx="280" cy="270" r="3" />
-                <circle cx="240" cy="330" r="3" />
-                <circle cx="220" cy="400" r="3" />
+                {(() => {
+                  const arrowCoords: [number, number][] = [
+                    [91.2, 55.7], [90.25, 55.1], [90.6, 54.0]
+                  ];
+                  return arrowCoords.map((coords, i) => {
+                    const [x, y] = project(coords);
+                    return <circle key={i} cx={x} cy={y} r="3" />;
+                  });
+                })()}
               </g>
 
               {/* Map points */}
               {routePoints.map((point) => {
-                const cx = point.x * 6;
-                const cy = point.y * 5.5;
+                const [cx, cy] = project(point.geo);
                 const isActive = hoveredPoint === point.id || activePoint === point.id;
 
                 return (
@@ -607,8 +653,10 @@ function InteractiveMap() {
                 const point = routePoints.find(p => p.id === pointId);
                 if (!point) return null;
                 
-                const left = `${point.x}%`;
-                const top = `${point.y * 0.92}%`;
+                const [px, py] = project(point.geo);
+                // Convert SVG coordinates to percentage for positioning
+                const leftPct = (px / 600) * 100;
+                const topPct = (py / 500) * 100;
 
                 return (
                   <motion.div
@@ -618,8 +666,8 @@ function InteractiveMap() {
                     transition={{ duration: 0.2 }}
                     className="tooltip-card absolute z-20 rounded-2xl p-5 w-72 pointer-events-none"
                     style={{
-                      left: point.x > 50 ? `calc(${left} - 300px)` : `calc(${left} + 30px)`,
-                      top: `calc(${top} - 60px)`,
+                      left: leftPct > 50 ? `calc(${leftPct}% - 300px)` : `calc(${leftPct}% + 30px)`,
+                      top: `calc(${topPct}% - 60px)`,
                     }}
                   >
                     <div className="flex items-start gap-3 mb-3">
