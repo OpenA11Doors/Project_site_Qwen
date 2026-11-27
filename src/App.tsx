@@ -1,10 +1,36 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+
+// Хук для отслеживания появления элемента в viewport
+function useInView(options = {}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setIsVisible(true);
+        observer.disconnect(); // Отключаем после первого появления
+      }
+    }, { threshold: 0.1, ...options });
+
+    if (ref.current) {
+      observer.observe(ref.current);
+    }
+
+    return () => observer.disconnect();
+  }, []);
+
+  return [ref, isVisible] as const;
+}
+import { MapContainer, TileLayer, Marker, Popup, Polyline, useMap } from 'react-leaflet';
+import L from 'leaflet';
 import {
   MapPin, Calendar, Users, ChevronDown, Wheat, Fish, Milk,
   Map, Route, Clock, Star, ArrowRight, Phone, Mail,
   Mountain, UtensilsCrossed, Camera, TreePine, Menu, X
 } from 'lucide-react';
+import 'leaflet/dist/leaflet.css';
 
 // ============ DATA ============
 const routePoints = [
@@ -15,7 +41,8 @@ const routePoints = [
     description: 'Место начала путешествия. Сбор группы, инструктаж, знакомство с гидом.',
     icon: '🏙️',
     details: ['Сбор группы в 07:30', 'Инструктаж по безопасности', 'Знакомство с программой'],
-    x: 62, y: 42,
+    lat: 56.0153,
+    lng: 92.8932,
     color: '#2d5016'
   },
   {
@@ -25,7 +52,8 @@ const routePoints = [
     description: 'Индустриальное молочное хозяйство и растениеводство. Экскурсия по ферме, дегустация молочной продукции, «обед с фермером».',
     icon: '🐄',
     details: ['Молочная ферма', 'Растениеводство', 'Дегустация', 'Обед с фермером'],
-    x: 32, y: 48,
+    lat: 56.0,
+    lng: 90.4,
     color: '#d4a017'
   },
   {
@@ -35,7 +63,8 @@ const routePoints = [
     description: 'Сыроварня крафтового типа в предгорной зоне. Мастер-класс по сыроварению, дегустация сыров, обед из локальных продуктов.',
     icon: '🧀',
     details: ['Экскурсия по сыроварне', 'Мастер-класс', 'Дегустация сыров', 'Локальная кухня'],
-    x: 40, y: 68,
+    lat: 53.0,
+    lng: 92.0,
     color: '#c4723a'
   },
   {
@@ -45,12 +74,11 @@ const routePoints = [
     description: 'Аквакультура в уникальных природных условиях. Экскурсия, рыбалка, дегустация форели, ужин и ночёвка.',
     icon: '🐟',
     details: ['Экскурсия по хозяйству', 'Рыбалка', 'Дегустация форели', 'Ночёвка у водохранилища'],
-    x: 35, y: 82,
+    lat: 53.1,
+    lng: 91.4,
     color: '#1a6b8a'
   }
 ];
-
-const routePath = "M 370,231 C 320,238 260,248 192,264 C 175,290 195,340 240,374 C 250,400 230,430 210,451";
 
 const programDays = [
   {
@@ -103,7 +131,7 @@ function Navbar() {
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.6, ease: 'easeOut' }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
+      className={`fixed top-0 left-0 right-0 z-[9999] transition-all duration-500 ${
         scrolled ? 'bg-white/90 backdrop-blur-lg shadow-lg' : 'bg-transparent'
       }`}
     >
@@ -296,15 +324,15 @@ function HeroSection() {
 }
 
 function AboutSection() {
+  const [titleRef, titleVisible] = useInView();
+  const [infoRef, infoVisible] = useInView();
+
   return (
     <section id="about" className="py-24 px-6 bg-cream">
       <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-100px' }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
+        <div
+          ref={titleRef}
+          className={`text-center mb-16 fade-in-up ${titleVisible ? 'visible' : ''}`}
         >
           <span className="text-primary font-semibold text-sm uppercase tracking-wider">О проекте</span>
           <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3 mb-6">
@@ -315,35 +343,32 @@ function AboutSection() {
             фермерских хозяйств и перерабатывающих производств с дегустациями, мастер-классами
             и погружением в сельский быт.
           </p>
-        </motion.div>
+        </div>
 
         {/* Features Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {features.map((feature, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-50px' }}
-              transition={{ duration: 0.5, delay: i * 0.1 }}
-              className="glass-card rounded-2xl p-6 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group"
-            >
-              <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300 mb-4">
-                {feature.icon}
+          {features.map((feature, i) => {
+            const [ref, isVisible] = useInView();
+            return (
+              <div
+                key={i}
+                ref={ref}
+                className={`glass-card rounded-2xl p-6 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 group fade-in-up ${isVisible ? 'visible' : ''}`}
+              >
+                <div className="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300 mb-4">
+                  {feature.icon}
+                </div>
+                <h3 className="font-bold text-gray-900 text-lg mb-2">{feature.title}</h3>
+                <p className="text-gray-600 text-sm leading-relaxed">{feature.desc}</p>
               </div>
-              <h3 className="font-bold text-gray-900 text-lg mb-2">{feature.title}</h3>
-              <p className="text-gray-600 text-sm leading-relaxed">{feature.desc}</p>
-            </motion.div>
-          ))}
+            );
+          })}
         </div>
 
         {/* Key info */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8, delay: 0.3 }}
-          className="mt-16 bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-gray-100"
+        <div
+          ref={infoRef}
+          className={`mt-16 bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-gray-100 fade-in-up ${infoVisible ? 'visible' : ''}`}
         >
           <div className="grid md:grid-cols-2 gap-8 items-center">
             <div>
@@ -377,296 +402,140 @@ function AboutSection() {
               ))}
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
 }
 
 function InteractiveMap() {
-  const [activePoint, setActivePoint] = useState<string | null>(null);
-  const [hoveredPoint, setHoveredPoint] = useState<string | null>(null);
+  const [headerRef, headerVisible] = useInView();
+  const [mapRef, mapVisible] = useInView();
+
+  // Создаём кастомные иконки для маркеров
+  const createCustomIcon = (emoji: string, color: string) => {
+    return L.divIcon({
+      html: `<div style="background-color: ${color}; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; border: 3px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.3);">${emoji}</div>`,
+      className: 'custom-marker',
+      iconSize: [40, 40],
+      iconAnchor: [20, 20],
+    });
+  };
+
+  // Координаты маршрута для линии
+  const routeCoordinates: [number, number][] = [
+    [56.0153, 92.8932],  // Красноярск
+    [56.0, 90.4],        // Назаровское
+    [53.0, 92.0],        // Поместье Предгорное
+    [53.1, 91.4]         // Форелевое хозяйство
+  ];
 
   return (
     <section id="map" className="py-24 px-6 bg-white relative overflow-hidden">
-      {/* Background decoration */}
-      <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-80 h-80 bg-sage/5 rounded-full" />
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-accent/5 rounded-full" />
-      </div>
-
       <div className="max-w-7xl mx-auto relative">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-100px' }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
+        <div
+          ref={headerRef}
+          className={`text-center mb-16 fade-in-up ${headerVisible ? 'visible' : ''}`}
         >
           <span className="text-primary font-semibold text-sm uppercase tracking-wider">Интерактивная карта</span>
           <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3 mb-6">
             Маршрут путешествия
           </h2>
           <p className="text-gray-600 max-w-2xl mx-auto text-lg">
-            Наведите на точки на карте, чтобы узнать подробнее о каждом объекте маршрута
+            Нажмите на маркеры, чтобы узнать подробнее о каждом объекте маршрута
           </p>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="relative bg-gradient-to-br from-sage/5 to-cream rounded-3xl p-4 md:p-8 shadow-sm border border-gray-100"
+        <div
+          ref={mapRef}
+          className={`relative rounded-3xl overflow-hidden shadow-xl border border-gray-200 fade-in-scale ${mapVisible ? 'visible' : ''}`}
+          style={{ height: '600px' }}
         >
-          {/* Map SVG */}
-          <div className="relative w-full max-w-4xl mx-auto">
-            <svg
-              viewBox="0 0 600 550"
-              className="w-full h-auto"
-              style={{ filter: 'drop-shadow(0 4px 20px rgba(0,0,0,0.05))' }}
-            >
-              {/* Krasnoyarsk Krai outline */}
-              <defs>
-                <linearGradient id="mapGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#e8f0e0" />
-                  <stop offset="50%" stopColor="#dde9d2" />
-                  <stop offset="100%" stopColor="#d4e4c8" />
-                </linearGradient>
-                <linearGradient id="borderGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#7a9e7e" />
-                  <stop offset="100%" stopColor="#4a7c23" />
-                </linearGradient>
-                <filter id="glow">
-                  <feGaussianBlur stdDeviation="3" result="coloredBlur" />
-                  <feMerge>
-                    <feMergeNode in="coloredBlur" />
-                    <feMergeNode in="SourceGraphic" />
-                  </feMerge>
-                </filter>
-                <pattern id="terrainPattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
-                  <circle cx="10" cy="10" r="0.5" fill="#7a9e7e" opacity="0.15" />
-                </pattern>
-              </defs>
+          <MapContainer
+            center={[54.5, 91.65]}
+            zoom={7}
+            style={{ height: '100%', width: '100%' }}
+            scrollWheelZoom={false}
+            dragging={false}
+            touchZoom={false}
+            doubleClickZoom={false}
+            zoomControl={false}
+            boxZoom={false}
+            keyboard={false}
+            zoomAnimation={false}
+            fadeAnimation={false}
+            markerZoomAnimation={false}
+          >
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+            
+            {/* Линия маршрута */}
+            <Polyline
+              positions={routeCoordinates}
+              color="#d4a017"
+              weight={4}
+              opacity={0.8}
+              dashArray="10, 10"
+            />
 
-              {/* Krai territory - more detailed shape resembling Krasnoyarsk Krai */}
-              <path
-                d="M 100,50 C 130,38 180,32 230,30 C 280,28 330,32 380,40 C 430,48 470,60 500,80 C 520,95 540,115 550,140 C 558,165 555,195 545,220 C 535,250 520,275 500,300 C 485,320 465,345 445,365 C 425,385 400,405 375,420 C 350,435 320,450 290,460 C 260,470 230,478 200,480 C 170,482 145,475 125,460 C 105,445 90,425 80,400 C 70,375 62,345 58,315 C 54,285 55,255 60,225 C 65,195 72,165 78,140 C 84,115 90,90 95,70 C 97,60 100,50 100,50 Z"
-                fill="url(#mapGradient)"
-                stroke="url(#borderGradient)"
-                strokeWidth="2.5"
-                opacity="0.9"
-              />
-              {/* Terrain texture overlay */}
-              <path
-                d="M 100,50 C 130,38 180,32 230,30 C 280,28 330,32 380,40 C 430,48 470,60 500,80 C 520,95 540,115 550,140 C 558,165 555,195 545,220 C 535,250 520,275 500,300 C 485,320 465,345 445,365 C 425,385 400,405 375,420 C 350,435 320,450 290,460 C 260,470 230,478 200,480 C 170,482 145,475 125,460 C 105,445 90,425 80,400 C 70,375 62,345 58,315 C 54,285 55,255 60,225 C 65,195 72,165 78,140 C 84,115 90,90 95,70 C 97,60 100,50 100,50 Z"
-                fill="url(#terrainPattern)"
-              />
-
-              {/* Yenisei river */}
-              <path
-                d="M 320,55 C 330,90 340,130 350,170 C 355,200 358,230 360,260 C 362,290 360,320 355,350 C 350,380 340,410 330,440"
-                fill="none"
-                stroke="#7ab3cc"
-                strokeWidth="2.5"
-                opacity="0.4"
-                strokeLinecap="round"
-              />
-              {/* Tributary */}
-              <path
-                d="M 200,180 C 230,200 260,220 290,240 C 310,252 330,260 350,265"
-                fill="none"
-                stroke="#7ab3cc"
-                strokeWidth="1.5"
-                opacity="0.3"
-                strokeLinecap="round"
-              />
-
-              {/* Mountain symbols in south (Sayan mountains) */}
-              <g opacity="0.25" fill="#4a7c23">
-                <path d="M 140,440 l 12,-24 l 12,24 Z" />
-                <path d="M 165,445 l 10,-20 l 10,20 Z" />
-                <path d="M 190,450 l 14,-28 l 14,28 Z" />
-                <path d="M 220,448 l 11,-22 l 11,22 Z" />
-                <path d="M 248,452 l 9,-18 l 9,18 Z" />
-                <path d="M 270,455 l 12,-24 l 12,24 Z" />
-                <path d="M 300,450 l 10,-20 l 10,20 Z" />
-                <path d="M 325,445 l 8,-16 l 8,16 Z" />
-              </g>
-
-              {/* Forest symbols */}
-              <g opacity="0.12" fill="#2d5016">
-                <circle cx="150" cy="200" r="4" />
-                <circle cx="170" cy="220" r="3" />
-                <circle cx="200" cy="190" r="5" />
-                <circle cx="250" cy="150" r="4" />
-                <circle cx="400" cy="180" r="3" />
-                <circle cx="420" cy="200" r="4" />
-                <circle cx="450" cy="160" r="3" />
-                <circle cx="130" cy="300" r="4" />
-                <circle cx="160" cy="320" r="3" />
-                <circle cx="430" cy="280" r="3" />
-              </g>
-
-              {/* Label: КРАСНОЯРСКИЙ КРАЙ */}
-              <text x="300" y="140" textAnchor="middle" fontSize="14" fill="#4a7c23" opacity="0.3" fontWeight="700" letterSpacing="3">
-                КРАСНОЯРСКИЙ КРАЙ
-              </text>
-
-              {/* Route dashed line */}
-              <path
-                d={routePath}
-                fill="none"
-                stroke="#d4a017"
-                strokeWidth="3"
-                strokeDasharray="10,8"
-                strokeLinecap="round"
-                className="animate-dash"
-                opacity="0.8"
-              />
-
-              {/* Route direction arrows */}
-              <g fill="#d4a017" opacity="0.6">
-                <circle cx="280" cy="270" r="3" />
-                <circle cx="240" cy="330" r="3" />
-                <circle cx="220" cy="400" r="3" />
-              </g>
-
-              {/* Map points */}
-              {routePoints.map((point) => {
-                const cx = point.x * 6;
-                const cy = point.y * 5.5;
-                const isActive = hoveredPoint === point.id || activePoint === point.id;
-
-                return (
-                  <g key={point.id} className="map-point">
-                    {/* Fixed invisible hit area — always the same size, never moves */}
-                    <circle
-                      cx={cx}
-                      cy={cy}
-                      r={28}
-                      fill="transparent"
-                      className="hit-area"
-                      style={{ cursor: 'pointer' }}
-                      onMouseEnter={() => setHoveredPoint(point.id)}
-                      onMouseLeave={() => setHoveredPoint(null)}
-                      onClick={() => setActivePoint(activePoint === point.id ? null : point.id)}
-                    />
-                    {/* Pulse ring — visual only, grows on hover */}
-                    <circle
-                      cx={cx}
-                      cy={cy}
-                      r={isActive ? 24 : 18}
-                      fill={point.color}
-                      opacity={isActive ? 0.15 : 0.08}
-                      className="pulse-ring pointer-events-none"
-                    />
-                    {/* Main circle — visual only, grows on hover */}
-                    <circle
-                      cx={cx}
-                      cy={cy}
-                      r={isActive ? 16 : 12}
-                      fill={point.color}
-                      stroke="white"
-                      strokeWidth="3"
-                      className="visual-circle pointer-events-none"
-                      filter={isActive ? 'url(#glow)' : ''}
-                    />
-                    {/* Icon text */}
-                    <text
-                      x={cx}
-                      y={cy + 1}
-                      textAnchor="middle"
-                      dominantBaseline="middle"
-                      fontSize="12"
-                      className="pointer-events-none"
-                    >
-                      {point.icon}
-                    </text>
-                    {/* Label */}
-                    <text
-                      x={cx}
-                      y={cy + 28}
-                      textAnchor="middle"
-                      fontSize="10"
-                      fill="#374151"
-                      fontWeight="600"
-                      className="pointer-events-none"
-                    >
-                      {point.name.length > 20 ? point.name.substring(0, 18) + '…' : point.name}
-                    </text>
-                  </g>
-                );
-              })}
-            </svg>
-
-            {/* Tooltip Cards */}
-            <AnimatePresence>
-              {(hoveredPoint || activePoint) && (() => {
-                const pointId = activePoint || hoveredPoint;
-                const point = routePoints.find(p => p.id === pointId);
-                if (!point) return null;
-                
-                const left = `${point.x}%`;
-                const top = `${point.y * 0.92}%`;
-
-                return (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.8, y: 10 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.8, y: 10 }}
-                    transition={{ duration: 0.2 }}
-                    className="tooltip-card absolute z-20 rounded-2xl p-5 w-72 pointer-events-none"
-                    style={{
-                      left: point.x > 50 ? `calc(${left} - 300px)` : `calc(${left} + 30px)`,
-                      top: `calc(${top} - 60px)`,
-                    }}
-                  >
-                    <div className="flex items-start gap-3 mb-3">
-                      <span className="text-3xl">{point.icon}</span>
+            {/* Маркеры точек */}
+            {routePoints.map((point) => (
+              <Marker
+                key={point.id}
+                position={[point.lat, point.lng]}
+                icon={createCustomIcon(point.icon, point.color)}
+              >
+                <Popup 
+                  closeButton={false}
+                  autoClose={false}
+                  closeOnClick={false}
+                  className="custom-popup"
+                >
+                  <div className="p-2">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-2xl">{point.icon}</span>
                       <div>
-                        <h4 className="font-bold text-gray-900 text-sm">{point.name}</h4>
+                        <h3 className="font-bold text-gray-900 text-sm">{point.name}</h3>
                         <p className="text-xs text-primary font-medium">{point.subtitle}</p>
                       </div>
                     </div>
-                    <p className="text-gray-600 text-xs leading-relaxed mb-3">{point.description}</p>
-                    <div className="flex flex-wrap gap-1.5">
+                    <p className="text-gray-600 text-xs leading-relaxed mb-2">{point.description}</p>
+                    <div className="flex flex-wrap gap-1">
                       {point.details.map((detail, i) => (
                         <span
                           key={i}
-                          className="bg-primary/8 text-primary text-xs px-2 py-1 rounded-md"
+                          className="bg-primary/10 text-primary text-xs px-2 py-1 rounded"
                         >
                           {detail}
                         </span>
                       ))}
                     </div>
-                  </motion.div>
-                );
-              })()}
-            </AnimatePresence>
-          </div>
-
-          {/* Legend */}
-          <div className="mt-8 flex flex-wrap justify-center gap-4">
-            {routePoints.map((point, i) => (
-              <div
-                key={point.id}
-                className="flex items-center gap-2 cursor-pointer hover:opacity-80 transition-opacity"
-                onMouseEnter={() => setHoveredPoint(point.id)}
-                onMouseLeave={() => setHoveredPoint(null)}
-                onClick={() => setActivePoint(activePoint === point.id ? null : point.id)}
-              >
-                <div
-                  className="w-3 h-3 rounded-full"
-                  style={{ backgroundColor: point.color }}
-                />
-                <span className="text-sm text-gray-600 font-medium">
-                  {i + 1}. {point.name}
-                </span>
-              </div>
+                  </div>
+                </Popup>
+              </Marker>
             ))}
-          </div>
-        </motion.div>
+          </MapContainer>
+        </div>
+
+        {/* Легенда */}
+        <div className="mt-8 flex flex-wrap justify-center gap-4">
+          {routePoints.map((point, i) => (
+            <div
+              key={point.id}
+              className="flex items-center gap-2"
+            >
+              <div
+                className="w-3 h-3 rounded-full"
+                style={{ backgroundColor: point.color }}
+              />
+              <span className="text-sm text-gray-600 font-medium">
+                {i + 1}. {point.name}
+              </span>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -674,16 +543,14 @@ function InteractiveMap() {
 
 function ProgramSection() {
   const [activeDay, setActiveDay] = useState(0);
+  const [titleRef, titleVisible] = useInView();
 
   return (
     <section id="program" className="py-24 px-6 bg-cream">
       <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-100px' }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
+        <div
+          ref={titleRef}
+          className={`text-center mb-16 fade-in-up ${titleVisible ? 'visible' : ''}`}
         >
           <span className="text-primary font-semibold text-sm uppercase tracking-wider">Программа</span>
           <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3 mb-6">
@@ -692,7 +559,7 @@ function ProgramSection() {
           <p className="text-gray-600 max-w-2xl mx-auto text-lg">
             Насыщенная программа с дегустациями, мастер-классами и незабываемыми впечатлениями
           </p>
-        </motion.div>
+        </div>
 
         {/* Day tabs */}
         <div className="flex justify-center gap-4 mb-12">
@@ -756,6 +623,8 @@ function ProgramSection() {
 }
 
 function ImpressionsSection() {
+  const [titleRef, titleVisible] = useInView();
+  
   const impressions = [
     { emoji: '🌅', title: 'Рассвет над Саянами', desc: 'Незабываемые виды горного хребта на рассвете' },
     { emoji: '🧀', title: 'Свежий сыр', desc: 'Дегустация крафтовых сыров прямо на сыроварне' },
@@ -768,12 +637,9 @@ function ImpressionsSection() {
   return (
     <section className="py-24 px-6 bg-cream-dark">
       <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
+        <div
+          ref={titleRef}
+          className={`text-center mb-16 fade-in-up ${titleVisible ? 'visible' : ''}`}
         >
           <span className="text-primary font-semibold text-sm uppercase tracking-wider">Впечатления</span>
           <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3 mb-6">
@@ -782,25 +648,25 @@ function ImpressionsSection() {
           <p className="text-gray-600 max-w-2xl mx-auto text-lg">
             Каждый момент тура — это новые открытия, вкусы и впечатления
           </p>
-        </motion.div>
+        </div>
 
         <div className="grid grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
-          {impressions.map((item, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.4, delay: i * 0.1 }}
-              className="bg-white rounded-2xl p-6 md:p-8 text-center hover:shadow-lg transition-all duration-300 hover:-translate-y-1 group cursor-default"
-            >
-              <span className="text-4xl md:text-5xl mb-4 block group-hover:scale-125 transition-transform duration-300">
-                {item.emoji}
-              </span>
-              <h3 className="font-bold text-gray-900 mb-2">{item.title}</h3>
-              <p className="text-gray-500 text-sm">{item.desc}</p>
-            </motion.div>
-          ))}
+          {impressions.map((item, i) => {
+            const [ref, isVisible] = useInView();
+            return (
+              <div
+                key={i}
+                ref={ref}
+                className={`bg-white rounded-2xl p-6 md:p-8 text-center hover:shadow-lg transition-all duration-300 hover:-translate-y-1 group cursor-default fade-in-scale ${isVisible ? 'visible' : ''}`}
+              >
+                <span className="text-4xl md:text-5xl mb-4 block group-hover:scale-125 transition-transform duration-300">
+                  {item.emoji}
+                </span>
+                <h3 className="font-bold text-gray-900 mb-2">{item.title}</h3>
+                <p className="text-gray-500 text-sm">{item.desc}</p>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -808,15 +674,14 @@ function ImpressionsSection() {
 }
 
 function CTASection() {
+  const [ref, isVisible] = useInView();
+  
   return (
     <section className="py-20 px-6 bg-cream">
       <div className="max-w-4xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="bg-gradient-to-r from-primary to-primary-light rounded-3xl p-10 md:p-16 text-center relative overflow-hidden"
+        <div
+          ref={ref}
+          className={`bg-gradient-to-r from-primary to-primary-light rounded-3xl p-10 md:p-16 text-center relative overflow-hidden fade-in-up ${isVisible ? 'visible' : ''}`}
         >
           <div className="absolute inset-0 pointer-events-none">
             <div className="absolute top-0 right-0 w-40 h-40 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2" />
@@ -846,13 +711,15 @@ function CTASection() {
               </a>
             </div>
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );
 }
 
 function ParticipantsSection() {
+  const [titleRef, titleVisible] = useInView();
+  
   const participants = [
     {
       name: 'ЗАО «Назаровское»',
@@ -886,12 +753,9 @@ function ParticipantsSection() {
   return (
     <section id="participants" className="py-24 px-6 bg-white">
       <div className="max-w-7xl mx-auto">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-100px' }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
+        <div
+          ref={titleRef}
+          className={`text-center mb-16 fade-in-up ${titleVisible ? 'visible' : ''}`}
         >
           <span className="text-primary font-semibold text-sm uppercase tracking-wider">Участники маршрута</span>
           <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mt-3 mb-6">
@@ -900,33 +764,33 @@ function ParticipantsSection() {
           <p className="text-gray-600 max-w-2xl mx-auto text-lg">
             Три уникальных производства, объединённых одной идеей — показать путь продукта от сырья до блюда
           </p>
-        </motion.div>
+        </div>
 
         <div className="grid md:grid-cols-3 gap-8">
-          {participants.map((p, i) => (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: i * 0.15 }}
-              className={`bg-gradient-to-br ${p.color} rounded-3xl p-8 border ${p.borderColor} hover:shadow-xl transition-all duration-300 hover:-translate-y-2 group`}
-            >
-              <span className="text-5xl mb-4 block group-hover:scale-110 transition-transform duration-300">
-                {p.icon}
-              </span>
-              <h3 className="text-xl font-bold text-gray-900 mb-1">{p.name}</h3>
-              <p className="text-primary font-medium text-sm mb-4">{p.type}</p>
-              <p className="text-gray-600 text-sm leading-relaxed mb-6">{p.description}</p>
-              <div className="flex flex-wrap gap-2">
-                {p.features.map((f, j) => (
-                  <span key={j} className="bg-white/70 text-gray-700 text-xs px-3 py-1.5 rounded-full font-medium">
-                    {f}
-                  </span>
-                ))}
+          {participants.map((p, i) => {
+            const [ref, isVisible] = useInView();
+            return (
+              <div
+                key={i}
+                ref={ref}
+                className={`bg-gradient-to-br ${p.color} rounded-3xl p-8 border ${p.borderColor} hover:shadow-xl transition-all duration-300 hover:-translate-y-2 group fade-in-up ${isVisible ? 'visible' : ''}`}
+              >
+                <span className="text-5xl mb-4 block group-hover:scale-110 transition-transform duration-300">
+                  {p.icon}
+                </span>
+                <h3 className="text-xl font-bold text-gray-900 mb-1">{p.name}</h3>
+                <p className="text-primary font-medium text-sm mb-4">{p.type}</p>
+                <p className="text-gray-600 text-sm leading-relaxed mb-6">{p.description}</p>
+                <div className="flex flex-wrap gap-2">
+                  {p.features.map((f, j) => (
+                    <span key={j} className="bg-white/70 text-gray-700 text-xs px-3 py-1.5 rounded-full font-medium">
+                      {f}
+                    </span>
+                  ))}
+                </div>
               </div>
-            </motion.div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
@@ -934,6 +798,10 @@ function ParticipantsSection() {
 }
 
 function PricingSection() {
+  const [titleRef, titleVisible] = useInView();
+  const [standardRef, standardVisible] = useInView();
+  const [premiumRef, premiumVisible] = useInView();
+
   return (
     <section id="booking" className="py-24 px-6 bg-gradient-to-br from-primary-dark via-primary to-primary-light relative overflow-hidden">
       {/* Background decorations */}
@@ -943,12 +811,9 @@ function PricingSection() {
       </div>
 
       <div className="max-w-7xl mx-auto relative">
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
+        <div
+          ref={titleRef}
+          className={`text-center mb-16 fade-in-up ${titleVisible ? 'visible' : ''}`}
         >
           <span className="text-accent-light font-semibold text-sm uppercase tracking-wider">Стоимость</span>
           <h2 className="text-4xl md:text-5xl font-bold text-white mt-3 mb-6">
@@ -957,16 +822,13 @@ function PricingSection() {
           <p className="text-white/70 max-w-2xl mx-auto text-lg">
             Прозрачное ценообразование без скрытых платежей. Всё включено: транспорт, питание, экскурсии, ночёвка.
           </p>
-        </motion.div>
+        </div>
 
         <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           {/* Standard */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-            className="bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all"
+          <div
+            ref={standardRef}
+            className={`bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all fade-in-left ${standardVisible ? 'visible' : ''}`}
           >
             <h3 className="text-xl font-bold text-white mb-2">Стандарт</h3>
             <p className="text-white/60 text-sm mb-6">Групповой тур, 2 дня / 1 ночь</p>
@@ -985,15 +847,12 @@ function PricingSection() {
             <button className="w-full bg-white/20 hover:bg-white/30 text-white py-3 rounded-xl font-semibold transition-all border border-white/20">
               Выбрать
             </button>
-          </motion.div>
+          </div>
 
           {/* Premium */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="bg-white/10 backdrop-blur-lg rounded-3xl p-8 border-2 border-accent relative hover:bg-white/15 transition-all"
+          <div
+            ref={premiumRef}
+            className={`bg-white/10 backdrop-blur-lg rounded-3xl p-8 border-2 border-accent relative hover:bg-white/15 transition-all fade-in-right ${premiumVisible ? 'visible' : ''}`}
           >
             <span className="absolute -top-3 right-6 bg-accent text-white text-xs font-bold px-3 py-1 rounded-full">
               ПОПУЛЯРНЫЙ
@@ -1015,7 +874,7 @@ function PricingSection() {
             <button className="w-full bg-accent hover:bg-accent-light text-white py-3 rounded-xl font-semibold transition-all shadow-lg shadow-accent/30">
               Выбрать
             </button>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
