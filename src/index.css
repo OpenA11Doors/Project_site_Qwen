@@ -159,3 +159,26 @@ body {
 .leaflet-popup-tip {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 }
+
+/* Убираем стандартную анимацию Leaflet для предотвращения мигания */
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* Плавное появление popup */
+.leaflet-popup {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 0.3s ease-in-out;
+}
+
+.leaflet-popup.leaflet-zoom-animated {
+  transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+}
+
+/* Скрываем кнопку закрытия */
+.leaflet-popup-close-button {
+  display: none !important;
+}

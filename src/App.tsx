@@ -445,6 +445,9 @@ function InteractiveMap() {
             zoomControl={false}
             boxZoom={false}
             keyboard={false}
+            zoomAnimation={false}
+            fadeAnimation={false}
+            markerZoomAnimation={false}
           >
             <TileLayer
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
@@ -467,7 +470,12 @@ function InteractiveMap() {
                 position={[point.lat, point.lng]}
                 icon={createCustomIcon(point.icon, point.color)}
               >
-                <Popup>
+                <Popup 
+                  closeButton={false}
+                  autoClose={false}
+                  closeOnClick={false}
+                  className="custom-popup"
+                >
                   <div className="p-2">
                     <div className="flex items-center gap-2 mb-2">
                       <span className="text-2xl">{point.icon}</span>
