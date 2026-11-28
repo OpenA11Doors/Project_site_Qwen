@@ -408,9 +408,70 @@ function AboutSection() {
   );
 }
 
+// Компонент маркера с popup
+function MapMarker({ point, activeId, onMarkerClick, createCustomIcon }: any) {
+  const map = useMap();
+  const markerRef = useRef<L.Marker>(null);
+
+  useEffect(() => {
+    const marker = markerRef.current;
+    if (!marker) return;
+
+    if (activeId === point.id) {
+      marker.openPopup();
+      // Центрируем карту с учетом popup
+      setTimeout(() => {
+        map.panTo(point.position, { animate: true, duration: 0.5 });
+      }, 100);
+    } else {
+      marker.closePopup();
+    }
+  }, [activeId, map, point]);
+
+  return (
+    <Marker
+      ref={markerRef}
+      position={point.position}
+      icon={createCustomIcon(point.icon, point.color)}
+      eventHandlers={{
+        click: () => onMarkerClick(point.id),
+      }}
+    >
+      <Popup 
+        closeButton={false}
+        autoPan={true}
+        autoPanPadding={[50, 50]}
+        className="custom-popup"
+      >
+        <div className="p-2">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-2xl">{point.icon}</span>
+            <div>
+              <h3 className="font-bold text-gray-900 text-sm">{point.name}</h3>
+              <p className="text-xs text-primary font-medium">{point.subtitle}</p>
+            </div>
+          </div>
+          <p className="text-gray-600 text-xs leading-relaxed mb-2">{point.description}</p>
+          <div className="flex flex-wrap gap-1">
+            {point.details.map((detail: string, i: number) => (
+              <span
+                key={i}
+                className="bg-primary/10 text-primary text-xs px-2 py-1 rounded"
+              >
+                {detail}
+              </span>
+            ))}
+          </div>
+        </div>
+      </Popup>
+    </Marker>
+  );
+}
+
 function InteractiveMap() {
   const [headerRef, headerVisible] = useInView();
   const [mapRef, mapVisible] = useInView();
+  const [activeMarkerId, setActiveMarkerId] = useState<string | null>(null);
 
   // Создаём кастомные иконки для маркеров
   const createCustomIcon = (emoji: string, color: string) => {
@@ -429,6 +490,16 @@ function InteractiveMap() {
     [53.0, 92.0],        // Поместье Предгорное
     [53.1, 91.4]         // Форелевое хозяйство
   ];
+
+  // Подготовка точек для маркеров
+  const mapPoints = routePoints.map(point => ({
+    ...point,
+    position: [point.lat, point.lng] as [number, number],
+  }));
+
+  const handleMarkerClick = (id: string) => {
+    setActiveMarkerId(activeMarkerId === id ? null : id);
+  };
 
   return (
     <section id="map" className="py-24 px-6 bg-white relative overflow-hidden">
@@ -481,40 +552,14 @@ function InteractiveMap() {
             />
 
             {/* Маркеры точек */}
-            {routePoints.map((point) => (
-              <Marker
+            {mapPoints.map((point) => (
+              <MapMarker
                 key={point.id}
-                position={[point.lat, point.lng]}
-                icon={createCustomIcon(point.icon, point.color)}
-              >
-                <Popup 
-                  closeButton={false}
-                  autoClose={false}
-                  closeOnClick={false}
-                  className="custom-popup"
-                >
-                  <div className="p-2">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-2xl">{point.icon}</span>
-                      <div>
-                        <h3 className="font-bold text-gray-900 text-sm">{point.name}</h3>
-                        <p className="text-xs text-primary font-medium">{point.subtitle}</p>
-                      </div>
-                    </div>
-                    <p className="text-gray-600 text-xs leading-relaxed mb-2">{point.description}</p>
-                    <div className="flex flex-wrap gap-1">
-                      {point.details.map((detail, i) => (
-                        <span
-                          key={i}
-                          className="bg-primary/10 text-primary text-xs px-2 py-1 rounded"
-                        >
-                          {detail}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </Popup>
-              </Marker>
+                point={point}
+                activeId={activeMarkerId}
+                onMarkerClick={handleMarkerClick}
+                createCustomIcon={createCustomIcon}
+              />
             ))}
           </MapContainer>
         </div>
