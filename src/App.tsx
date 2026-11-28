@@ -408,9 +408,34 @@ function AboutSection() {
   );
 }
 
+// Компонент для управления картой
+function MapController({ activeMarkerId, mapPoints }: { activeMarkerId: string | null; mapPoints: any[] }) {
+  const map = useMap();
+  const initialCenter: [number, number] = [54.5, 91.65];
+
+  useEffect(() => {
+    if (activeMarkerId) {
+      // Находим активную точку
+      const activePoint = mapPoints.find(p => p.id === activeMarkerId);
+      if (activePoint) {
+        // Центрируем карту с учетом popup
+        setTimeout(() => {
+          map.panTo(activePoint.position, { animate: true, duration: 0.5 });
+        }, 100);
+      }
+    } else {
+      // Возвращаемся на начальную позицию
+      setTimeout(() => {
+        map.panTo(initialCenter, { animate: true, duration: 0.5 });
+      }, 100);
+    }
+  }, [activeMarkerId, map, mapPoints]);
+
+  return null;
+}
+
 // Компонент маркера с popup
 function MapMarker({ point, activeId, onMarkerClick, createCustomIcon }: any) {
-  const map = useMap();
   const markerRef = useRef<L.Marker>(null);
 
   useEffect(() => {
@@ -419,14 +444,10 @@ function MapMarker({ point, activeId, onMarkerClick, createCustomIcon }: any) {
 
     if (activeId === point.id) {
       marker.openPopup();
-      // Центрируем карту с учетом popup
-      setTimeout(() => {
-        map.panTo(point.position, { animate: true, duration: 0.5 });
-      }, 100);
     } else {
       marker.closePopup();
     }
-  }, [activeId, map, point]);
+  }, [activeId, point]);
 
   return (
     <Marker
@@ -439,8 +460,7 @@ function MapMarker({ point, activeId, onMarkerClick, createCustomIcon }: any) {
     >
       <Popup 
         closeButton={false}
-        autoPan={true}
-        autoPanPadding={[50, 50]}
+        autoPan={false}
         className="custom-popup"
       >
         <div className="p-2">
@@ -550,6 +570,9 @@ function InteractiveMap() {
               opacity={0.8}
               dashArray="10, 10"
             />
+
+            {/* Контроллер карты для управления позицией */}
+            <MapController activeMarkerId={activeMarkerId} mapPoints={mapPoints} />
 
             {/* Маркеры точек */}
             {mapPoints.map((point) => (
