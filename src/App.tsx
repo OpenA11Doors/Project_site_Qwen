@@ -409,9 +409,18 @@ function AboutSection() {
 }
 
 // Компонент для управления картой
-function MapController({ activeMarkerId, mapPoints }: { activeMarkerId: string | null; mapPoints: any[] }) {
+function MapController({ activeMarkerId, mapPoints, onMapClick }: { activeMarkerId: string | null; mapPoints: any[]; onMapClick: () => void }) {
   const map = useMap();
   const initialCenter: [number, number] = [54.5, 91.65];
+
+  useEffect(() => {
+    // Добавляем обработчик клика на карту
+    map.on('click', onMapClick);
+    
+    return () => {
+      map.off('click', onMapClick);
+    };
+  }, [map, onMapClick]);
 
   useEffect(() => {
     if (activeMarkerId) {
@@ -455,7 +464,10 @@ function MapMarker({ point, activeId, onMarkerClick, createCustomIcon }: any) {
       position={point.position}
       icon={createCustomIcon(point.icon, point.color)}
       eventHandlers={{
-        click: () => onMarkerClick(point.id),
+        click: (e) => {
+          L.DomEvent.stopPropagation(e);
+          onMarkerClick(point.id);
+        },
       }}
     >
       <Popup 
@@ -572,7 +584,11 @@ function InteractiveMap() {
             />
 
             {/* Контроллер карты для управления позицией */}
-            <MapController activeMarkerId={activeMarkerId} mapPoints={mapPoints} />
+            <MapController 
+              activeMarkerId={activeMarkerId} 
+              mapPoints={mapPoints}
+              onMapClick={() => setActiveMarkerId(null)}
+            />
 
             {/* Маркеры точек */}
             {mapPoints.map((point) => (
