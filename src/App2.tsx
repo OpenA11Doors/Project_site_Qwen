@@ -429,7 +429,7 @@ function AboutSection() {
 // Компонент для управления картой
 function MapController({ activeMarkerId, mapPoints, onMapClick }: { activeMarkerId: string | null; mapPoints: any[]; onMapClick: () => void }) {
   const map = useMap();
-  const initialCenter: [number, number] = [56.07, 92.70];
+  const initialCenter: [number, number] = [56.06, 92.69];
 
   useEffect(() => {
     map.on('click', onMapClick);
@@ -568,8 +568,8 @@ function InteractiveMap() {
           style={{ height: '600px' }}
         >
           <MapContainer
-            center={[56.07, 92.70]}
-            zoom={9}
+            center={[56.06, 92.69]}
+            zoom={10}
             style={{ height: '100%', width: '100%' }}
             scrollWheelZoom={false}
             dragging={false}

@@ -588,17 +588,17 @@ function InteractiveMap() {
             />
             
             {/* Линия маршрута */}
-            {/* День 1: Красноярск → Назаровское → Поместье → Форель */}
+            {/* День 1: Красноярск → Назаровское → Поместье */}
             <Polyline
-              positions={routeCoordinates.slice(0, 4)}
+              positions={routeCoordinates.slice(0, 3)}
               color="#d4a017"
               weight={4}
               opacity={0.8}
               dashArray="10, 10"
             />
-            {/* День 2: Форель → Красноярск */}
+            {/* День 2: Поместье → Форель → Красноярск (прямой путь) */}
             <Polyline
-              positions={routeCoordinates.slice(3)}
+              positions={[routeCoordinates[2], routeCoordinates[3], routeCoordinates[0]]}
               color="#1a6b8a"
               weight={4}
               opacity={0.8}
