@@ -587,9 +587,18 @@ function InteractiveMap() {
               url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
             />
             
+            {/* День 1: КрасГАУ → Коза-Дереза → HUT House → Пасека → HUT House */}
             <Polyline
-              positions={routeCoordinates}
+              positions={routeCoordinates.slice(0, 5)}
               color="#d4a017"
+              weight={4}
+              opacity={0.8}
+              dashArray="10, 10"
+            />
+            {/* День 2: HUT House → Малиновая горка → КрасГАУ */}
+            <Polyline
+              positions={routeCoordinates.slice(4)}
+              color="#8b2252"
               weight={4}
               opacity={0.8}
               dashArray="10, 10"
@@ -613,7 +622,7 @@ function InteractiveMap() {
           </MapContainer>
         </div>
 
-        <div className="mt-8 flex flex-wrap justify-center gap-4">
+        <div className="mt-8 flex flex-wrap justify-center gap-6">
           {routePoints.map((point, i) => (
             <div
               key={point.id}
@@ -628,6 +637,16 @@ function InteractiveMap() {
               </span>
             </div>
           ))}
+        </div>
+        <div className="mt-4 flex justify-center gap-6 text-sm">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-1 rounded" style={{ backgroundColor: '#d4a017', backgroundImage: 'repeating-linear-gradient(90deg, #d4a017 0, #d4a017 10px, transparent 10px, transparent 20px)' }} />
+            <span className="text-gray-600">День 1</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-1 rounded" style={{ backgroundColor: '#8b2252', backgroundImage: 'repeating-linear-gradient(90deg, #8b2252 0, #8b2252 10px, transparent 10px, transparent 20px)' }} />
+            <span className="text-gray-600">День 2</span>
+          </div>
         </div>
       </div>
     </section>

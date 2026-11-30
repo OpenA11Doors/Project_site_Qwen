@@ -588,9 +588,18 @@ function InteractiveMap() {
             />
             
             {/* Линия маршрута */}
+            {/* День 1: Красноярск → Назаровское → Поместье → Форель */}
             <Polyline
-              positions={routeCoordinates}
+              positions={routeCoordinates.slice(0, 4)}
               color="#d4a017"
+              weight={4}
+              opacity={0.8}
+              dashArray="10, 10"
+            />
+            {/* День 2: Форель → Красноярск */}
+            <Polyline
+              positions={routeCoordinates.slice(3)}
+              color="#1a6b8a"
               weight={4}
               opacity={0.8}
               dashArray="10, 10"
@@ -617,7 +626,7 @@ function InteractiveMap() {
         </div>
 
         {/* Легенда */}
-        <div className="mt-8 flex flex-wrap justify-center gap-4">
+        <div className="mt-8 flex flex-wrap justify-center gap-6">
           {routePoints.map((point, i) => (
             <div
               key={point.id}
@@ -632,6 +641,16 @@ function InteractiveMap() {
               </span>
             </div>
           ))}
+        </div>
+        <div className="mt-4 flex justify-center gap-6 text-sm">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-1 rounded" style={{ backgroundColor: '#d4a017', backgroundImage: 'repeating-linear-gradient(90deg, #d4a017 0, #d4a017 10px, transparent 10px, transparent 20px)' }} />
+            <span className="text-gray-600">День 1</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-1 rounded" style={{ backgroundColor: '#1a6b8a', backgroundImage: 'repeating-linear-gradient(90deg, #1a6b8a 0, #1a6b8a 10px, transparent 10px, transparent 20px)' }} />
+            <span className="text-gray-600">День 2</span>
+          </div>
         </div>
       </div>
     </section>
