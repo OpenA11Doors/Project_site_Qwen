@@ -944,7 +944,7 @@ function PricingSection() {
           {/* Standard */}
           <div
             ref={standardRef}
-            className={`bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all fade-in-left ${standardVisible ? 'visible' : ''}`}
+            className={`bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all fade-in-left ${standardVisible ? 'visible' : ''} flex flex-col`}
           >
             <h3 className="text-xl font-bold text-white mb-2">Стандарт</h3>
             <p className="text-white/60 text-sm mb-6">Групповой тур, 2 дня / 1 ночь</p>
@@ -952,7 +952,7 @@ function PricingSection() {
               <span className="text-4xl font-bold text-white">8 000</span>
               <span className="text-white/60">₽ / чел.</span>
             </div>
-            <ul className="space-y-3 mb-8">
+            <ul className="space-y-3 mb-8 flex-1">
               {['Трансфер из Красноярска', 'Все экскурсии и дегустации', 'Обеды и ужины', 'Ночёвка в гостевом доме', 'Сопровождение гида'].map((item, i) => (
                 <li key={i} className="flex items-center gap-3 text-white/80 text-sm">
                   <span className="text-accent-light">✓</span>
@@ -960,7 +960,7 @@ function PricingSection() {
                 </li>
               ))}
             </ul>
-            <button className="w-full bg-white/20 hover:bg-white/30 text-white py-3 rounded-xl font-semibold transition-all border border-white/20">
+            <button className="w-full bg-white/20 hover:bg-white/30 text-white py-3 rounded-xl font-semibold transition-all border border-white/20 mt-auto">
               Выбрать
             </button>
           </div>
@@ -968,7 +968,7 @@ function PricingSection() {
           {/* Premium */}
           <div
             ref={premiumRef}
-            className={`bg-white/10 backdrop-blur-lg rounded-3xl p-8 border-2 border-accent relative hover:bg-white/15 transition-all fade-in-right ${premiumVisible ? 'visible' : ''}`}
+            className={`bg-white/10 backdrop-blur-lg rounded-3xl p-8 border-2 border-accent relative hover:bg-white/15 transition-all fade-in-right ${premiumVisible ? 'visible' : ''} flex flex-col`}
           >
             <span className="absolute -top-3 right-6 bg-accent text-white text-xs font-bold px-3 py-1 rounded-full">
               ПОПУЛЯРНЫЙ
@@ -979,7 +979,7 @@ function PricingSection() {
               <span className="text-4xl font-bold text-accent-light">14 000</span>
               <span className="text-white/60">₽ / чел.</span>
             </div>
-            <ul className="space-y-3 mb-8">
+            <ul className="space-y-3 mb-8 flex-1">
               {['Всё из тарифа «Стандарт»', 'Расширенные дегустации', 'Индивидуальный гид', 'Мастер-класс по сыроварению', 'Подарочный набор продукции', 'Фотосессия на маршруте'].map((item, i) => (
                 <li key={i} className="flex items-center gap-3 text-white/80 text-sm">
                   <span className="text-accent-light">✓</span>
@@ -987,7 +987,7 @@ function PricingSection() {
                 </li>
               ))}
             </ul>
-            <button className="w-full bg-accent hover:bg-accent-light text-white py-3 rounded-xl font-semibold transition-all shadow-lg shadow-accent/30">
+            <button className="w-full bg-accent hover:bg-accent-light text-white py-3 rounded-xl font-semibold transition-all shadow-lg shadow-accent/30 mt-auto">
               Выбрать
             </button>
           </div>
