@@ -161,6 +161,13 @@ function Navbar() {
           >
             Забронировать
           </a>
+          <a
+            href="index.html"
+            className="text-sm font-medium text-gray-500 hover:text-primary transition-all border border-gray-300 px-3 py-1.5 rounded-full"
+            title="Второй вариант тура"
+          >
+            🐝 Уикенд
+          </a>
         </div>
 
         <button
@@ -190,6 +197,12 @@ function Navbar() {
                   {item}
                 </a>
               ))}
+              <a
+                href="index.html"
+                className="text-sm font-medium text-gray-500 border border-gray-300 px-3 py-2 rounded-full mt-2"
+              >
+                🐝 Сибирский уикенд
+              </a>
             </div>
           </motion.div>
         )}
@@ -575,9 +588,18 @@ function InteractiveMap() {
             />
             
             {/* Линия маршрута */}
+            {/* День 1: Красноярск → Назаровское → Поместье */}
             <Polyline
-              positions={routeCoordinates}
+              positions={routeCoordinates.slice(0, 3)}
               color="#d4a017"
+              weight={4}
+              opacity={0.8}
+              dashArray="10, 10"
+            />
+            {/* День 2: Поместье → Форель → Красноярск (прямой путь) */}
+            <Polyline
+              positions={[routeCoordinates[2], routeCoordinates[3], routeCoordinates[0]]}
+              color="#1a6b8a"
               weight={4}
               opacity={0.8}
               dashArray="10, 10"
@@ -604,7 +626,7 @@ function InteractiveMap() {
         </div>
 
         {/* Легенда */}
-        <div className="mt-8 flex flex-wrap justify-center gap-4">
+        <div className="mt-8 flex flex-wrap justify-center gap-6">
           {routePoints.map((point, i) => (
             <div
               key={point.id}
@@ -619,6 +641,16 @@ function InteractiveMap() {
               </span>
             </div>
           ))}
+        </div>
+        <div className="mt-4 flex justify-center gap-6 text-sm">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-1 rounded" style={{ backgroundColor: '#d4a017', backgroundImage: 'repeating-linear-gradient(90deg, #d4a017 0, #d4a017 10px, transparent 10px, transparent 20px)' }} />
+            <span className="text-gray-600">День 1</span>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-1 rounded" style={{ backgroundColor: '#1a6b8a', backgroundImage: 'repeating-linear-gradient(90deg, #1a6b8a 0, #1a6b8a 10px, transparent 10px, transparent 20px)' }} />
+            <span className="text-gray-600">День 2</span>
+          </div>
         </div>
       </div>
     </section>
@@ -912,7 +944,7 @@ function PricingSection() {
           {/* Standard */}
           <div
             ref={standardRef}
-            className={`bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all fade-in-left ${standardVisible ? 'visible' : ''}`}
+            className={`bg-white/10 backdrop-blur-lg rounded-3xl p-8 border border-white/20 hover:bg-white/15 transition-all fade-in-left ${standardVisible ? 'visible' : ''} flex flex-col`}
           >
             <h3 className="text-xl font-bold text-white mb-2">Стандарт</h3>
             <p className="text-white/60 text-sm mb-6">Групповой тур, 2 дня / 1 ночь</p>
@@ -920,7 +952,7 @@ function PricingSection() {
               <span className="text-4xl font-bold text-white">8 000</span>
               <span className="text-white/60">₽ / чел.</span>
             </div>
-            <ul className="space-y-3 mb-8">
+            <ul className="space-y-3 mb-8 flex-1">
               {['Трансфер из Красноярска', 'Все экскурсии и дегустации', 'Обеды и ужины', 'Ночёвка в гостевом доме', 'Сопровождение гида'].map((item, i) => (
                 <li key={i} className="flex items-center gap-3 text-white/80 text-sm">
                   <span className="text-accent-light">✓</span>
@@ -928,7 +960,7 @@ function PricingSection() {
                 </li>
               ))}
             </ul>
-            <button className="w-full bg-white/20 hover:bg-white/30 text-white py-3 rounded-xl font-semibold transition-all border border-white/20">
+            <button className="w-full bg-white/20 hover:bg-white/30 text-white py-3 rounded-xl font-semibold transition-all border border-white/20 mt-auto">
               Выбрать
             </button>
           </div>
@@ -936,7 +968,7 @@ function PricingSection() {
           {/* Premium */}
           <div
             ref={premiumRef}
-            className={`bg-white/10 backdrop-blur-lg rounded-3xl p-8 border-2 border-accent relative hover:bg-white/15 transition-all fade-in-right ${premiumVisible ? 'visible' : ''}`}
+            className={`bg-white/10 backdrop-blur-lg rounded-3xl p-8 border-2 border-accent relative hover:bg-white/15 transition-all fade-in-right ${premiumVisible ? 'visible' : ''} flex flex-col`}
           >
             <span className="absolute -top-3 right-6 bg-accent text-white text-xs font-bold px-3 py-1 rounded-full">
               ПОПУЛЯРНЫЙ
@@ -947,7 +979,7 @@ function PricingSection() {
               <span className="text-4xl font-bold text-accent-light">14 000</span>
               <span className="text-white/60">₽ / чел.</span>
             </div>
-            <ul className="space-y-3 mb-8">
+            <ul className="space-y-3 mb-8 flex-1">
               {['Всё из тарифа «Стандарт»', 'Расширенные дегустации', 'Индивидуальный гид', 'Мастер-класс по сыроварению', 'Подарочный набор продукции', 'Фотосессия на маршруте'].map((item, i) => (
                 <li key={i} className="flex items-center gap-3 text-white/80 text-sm">
                   <span className="text-accent-light">✓</span>
@@ -955,7 +987,7 @@ function PricingSection() {
                 </li>
               ))}
             </ul>
-            <button className="w-full bg-accent hover:bg-accent-light text-white py-3 rounded-xl font-semibold transition-all shadow-lg shadow-accent/30">
+            <button className="w-full bg-accent hover:bg-accent-light text-white py-3 rounded-xl font-semibold transition-all shadow-lg shadow-accent/30 mt-auto">
               Выбрать
             </button>
           </div>
