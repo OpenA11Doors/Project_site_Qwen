@@ -6,7 +6,7 @@ import App2 from "./App2.tsx";
 
 // Проверяем URL hash для выбора варианта сайта
 function getVariant() {
-  return window.location.hash === '#v2' ? 'v2' : 'v1';
+  return window.location.hash === '#v1' ? 'v1' : 'v2';
 }
 
 function Root() {
