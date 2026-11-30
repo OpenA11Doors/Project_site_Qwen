@@ -176,6 +176,13 @@ function Navbar() {
           >
             Забронировать
           </a>
+          <a
+            href="index.html"
+            className="text-sm font-medium text-gray-500 hover:text-primary transition-all border border-gray-300 px-3 py-1.5 rounded-full"
+            title="Первый вариант тура"
+          >
+            🌾 От фермы до стола
+          </a>
         </div>
 
         <button
@@ -205,6 +212,12 @@ function Navbar() {
                   {item}
                 </a>
               ))}
+              <a
+                href="index.html"
+                className="text-sm font-medium text-gray-500 border border-gray-300 px-3 py-2 rounded-full mt-2"
+              >
+                🌾 От фермы до стола
+              </a>
             </div>
           </motion.div>
         )}
