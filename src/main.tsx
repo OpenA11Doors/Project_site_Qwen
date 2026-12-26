@@ -4,23 +4,14 @@ import "./index.css";
 import App from "./App.tsx";
 import App2 from "./App2.tsx";
 
-// Проверяем URL hash для выбора варианта сайта
-function getVariant() {
-  return window.location.hash === '#v1' ? 'v1' : 'v2';
+const url = new URL(window.location.href);
+// Старые ссылки на первый тур используют #v1 вместо параметра variant.
+if (url.hash === "#v1") {
+  url.searchParams.set("variant", "v1");
+  url.hash = "";
+  window.history.replaceState(window.history.state, "", url);
 }
 
-function Root() {
-  const [variant, setVariant] = React.useState(getVariant());
+const Tour = url.searchParams.get("variant") === "v1" ? App : App2;
 
-  React.useEffect(() => {
-    const handleHashChange = () => {
-      setVariant(getVariant());
-    };
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
-  }, []);
-
-  return variant === 'v2' ? <App2 /> : <App />;
-}
-
-ReactDOM.createRoot(document.getElementById("root")!).render(<Root />);
+ReactDOM.createRoot(document.getElementById("root")!).render(<Tour />);
